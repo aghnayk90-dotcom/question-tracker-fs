@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Question Tracker — First Step Edu</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +40,15 @@
         }
         .frac-den {
             padding: 1px 3px 0 3px;
+        }
+        @keyframes targetPulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.55); border-color: #1e3a8a; }
+            70% { box-shadow: 0 0 0 10px rgba(30, 58, 138, 0); border-color: #1e3a8a; }
+            100% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0); }
+        }
+        .question-jump-highlight {
+            animation: targetPulseRing 1.6s ease-out 2;
+            border-color: #1e3a8a !important;
         }
         ::-webkit-scrollbar {
             width: 6px;
@@ -141,10 +151,8 @@
                 <div class="bg-white rounded-3xl border-2 border-sky-200 hover:border-sky-400 p-6 sm:p-7 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-5">
                     <div class="space-y-4">
                         <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                </svg>
+                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0 text-lg">
+                                <i class="fa-solid fa-pen-nib"></i>
                             </div>
                             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Masuk sebagai Tim Penulis Soal</h2>
                         </div>
@@ -157,7 +165,7 @@
 
                     <button type="button" onclick="enterTentorWorkspace()" class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition flex items-center justify-center gap-2">
                         <span>Buka Ruang Tim Penulis Soal</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
 
@@ -165,10 +173,8 @@
                 <div class="bg-gradient-to-br from-[#0f172a] via-[#172554] to-[#1e3a8a] rounded-3xl border-2 border-[#1e3a8a] p-6 sm:p-7 text-white shadow-md hover:shadow-xl transition flex flex-col justify-between gap-5">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-white/20 flex items-center justify-center shrink-0">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                                </svg>
+                            <div class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-white/20 flex items-center justify-center shrink-0 text-lg">
+                                <i class="fa-solid fa-shield-halved"></i>
                             </div>
                             <h2 class="text-lg sm:text-xl font-extrabold text-white">Masuk sebagai Reviewer</h2>
                         </div>
@@ -179,7 +185,7 @@
 
                     <button type="button" onclick="enterReviewerWorkspace()" class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition flex items-center justify-center gap-2">
                         <span>Masuk ke Ruang Kerja Reviewer</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
             </section>
@@ -202,25 +208,25 @@
 
                 <!-- Pengelompokan Paket (Reviewer) -->
                 <select id="filter-grouping" onchange="handleGroupingChange()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50/70 border border-blue-200 text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <option value="SCOPE_SUBJECT">Kelompok: Jenjang — Mapel</option>
-                    <option value="WRITER">Kelompok: Nama Penulis</option>
-                    <option value="FLAT">Daftar Langsung</option>
+                    <option value="subject">Kelompok: Jenjang — Mapel</option>
+                    <option value="writer">Kelompok: Nama Penulis</option>
+                    <option value="flat">Daftar Langsung</option>
                 </select>
 
                 <!-- Filter Status -->
                 <select id="filter-status" onchange="renderWorkspace()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <option value="ALL">Semua Status</option>
-                    <option value="READY">Lolos Internal</option>
-                    <option value="REVISION">Revisi Internal</option>
-                    <option value="VENDOR_APPROVED">Lolos Vendor</option>
-                    <option value="VENDOR_REVISION">Revisi Vendor</option>
-                    <option value="PENDING">Belum Direview</option>
+                    <option value="all">Semua Status</option>
+                    <option value="acc">ACC Internal</option>
+                    <option value="revisi">Perlu Revisi</option>
+                    <option value="vendor_acc">Lolos Vendor</option>
+                    <option value="vendor_rev">Revisi Vendor</option>
+                    <option value="pending">Menunggu</option>
                 </select>
 
                 <!-- Pencarian -->
                 <div class="relative w-full sm:w-auto">
                     <input type="text" id="filter-search" oninput="renderWorkspace()" placeholder="Cari nomor, bab, teks..." class="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white border border-slate-200 text-slate-700 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-2.5 top-2.5"></i>
                 </div>
             </div>
         </div>
@@ -265,7 +271,7 @@
                     <p class="text-xs text-blue-200">Unggah PDF, Word (.docx), atau tempel naskah (PG, PGK Kategori Benar/Salah, &amp; MCMA)</p>
                 </div>
                 <button type="button" onclick="closeModal('import-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -334,7 +340,7 @@
                     <p class="text-xs text-blue-200">Centang jenjang yang aktif ditampilkan &amp; kelola mitra kerja sama vendor</p>
                 </div>
                 <button type="button" onclick="closeModal('partnership-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -398,7 +404,7 @@
                     <p class="text-xs text-blue-200">Checklist indikator terpisah untuk TKA SD, TKA SMP, TKA SMA, dan UTBK</p>
                 </div>
                 <button type="button" onclick="closeModal('criteria-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -431,7 +437,7 @@
                     <p class="text-xs text-blue-200">Tambah, ubah nama, atau hapus daftar tim penulis soal</p>
                 </div>
                 <button type="button" onclick="closeModal('writers-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -463,7 +469,7 @@
                     <p class="text-[11px] text-blue-200">Atur PIN 4–6 digit (kosongkan jika ingin masuk langsung tanpa PIN)</p>
                 </div>
                 <button type="button" onclick="closeModal('pin-settings-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
             <div class="p-6 space-y-4">
@@ -495,7 +501,7 @@
                     <p class="text-[11px] text-blue-200">Masukkan PIN untuk membuka ruang kerja</p>
                 </div>
                 <button type="button" onclick="closeModal('pin-login-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
             <form onsubmit="submitReviewerPinVerify(event)" class="p-6 space-y-4">
@@ -523,7 +529,7 @@
                     <p class="text-xs text-blue-200">Sesuaikan naskah soal, level kognitif, tipe (PG / PGK Kategori Benar-Salah / MCMA), kunci, &amp; pembahasan</p>
                 </div>
                 <button type="button" onclick="closeModal('edit-question-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -577,6 +583,37 @@
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODAL 8: KONFIRMASI HAPUS PAKET SOAL (KHUSUS REVIEWER)    -->
+    <!-- ========================================================= -->
+    <div id="delete-package-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-rose-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                    <h2 class="text-sm font-extrabold">Hapus Paket Soal</h2>
+                </div>
+                <button type="button" onclick="closeModal('delete-package-modal')" class="p-1 rounded-lg text-rose-100 hover:text-white hover:bg-white/10">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Apakah Anda yakin ingin menghapus paket soal berikut secara permanen? Seluruh butir soal dan catatan kurasi di dalam paket ini akan ikut terhapus.
+                </p>
+                <div id="delete-package-summary" class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1 text-xs text-slate-800"></div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeModal('delete-package-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmDeletePackage()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">
+                    Ya, Hapus Paket
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -586,41 +623,43 @@
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const STORAGE_KEY = 'fse_question_tracker_v17';
+        const STORAGE_KEY = 'fse_question_tracker_v18';
+        const SESSION_KEY = 'fse_qc_session_v2';
+        const PIN_UNLOCK_SESSION_KEY = 'fse_qc_pin_unlocked_v1';
 
         const SCOPE_META = [
-            { key: 'TKA_SD', label: 'TKA SD', program: 'TKA' },
-            { key: 'TKA_SMP', label: 'TKA SMP', program: 'TKA' },
-            { key: 'TKA_SMA', label: 'TKA SMA', program: 'TKA' },
-            { key: 'UTBK', label: 'UTBK', program: 'UTBK' }
+            { key: 'TKA_SD', label: 'TKA SD' },
+            { key: 'TKA_SMP', label: 'TKA SMP' },
+            { key: 'TKA_SMA', label: 'TKA SMA' },
+            { key: 'UTBK', label: 'UTBK' }
         ];
 
         const DEFAULT_CRITERIA_BY_SCOPE = {
             TKA_SD: [
-                { id: 'sd_1', text: 'Sesuai kisi-kisi & level kognitif TKA SD (L1/L2/L3)' },
-                { id: 'sd_2', text: 'Struktur sesuai tipe: PG (A–D), PGK Kategori (3 pernyataan B/S), atau MCMA' },
-                { id: 'sd_3', text: 'Bahasa komunikatif, jelas, dan sesuai usia siswa SD' },
-                { id: 'sd_4', text: 'Kunci jawaban akurat dan sesuai kaidah soal' },
-                { id: 'sd_5', text: 'Pembahasan runtut dan mudah dipahami' }
+                { id: 'sd_1', text: 'Kesesuaian materi dan level kognitif (L1/L2/L3) dengan kisi-kisi TKA SD' },
+                { id: 'sd_2', text: 'Struktur soal sesuai tipe (PG 4 opsi A–D, PGK Kategori 3 pernyataan B/S, atau MCMA)' },
+                { id: 'sd_3', text: 'Bahasa komunikatif, jelas, dan ramah untuk tingkat siswa SD' },
+                { id: 'sd_4', text: 'Kunci jawaban akurat dan hanya ada satu jawaban benar (atau sesuai pola MCMA/BS)' },
+                { id: 'sd_5', text: 'Pembahasan runtut dan mudah dipahami siswa SD' }
             ],
             TKA_SMP: [
-                { id: 'smp_1', text: 'Sesuai capaian kompetensi & level penalaran TKA SMP' },
-                { id: 'smp_2', text: 'Struktur sesuai tipe: PG (A–D), PGK Kategori (3 pernyataan B/S), atau MCMA' },
-                { id: 'smp_3', text: 'Konsep, rumus, dan data pada stimulus valid' },
-                { id: 'smp_4', text: 'Kunci jawaban dan pengecoh (distractor) berfungsi baik' },
-                { id: 'smp_5', text: 'Pembahasan lengkap dengan langkah penyelesaian' }
+                { id: 'smp_1', text: 'Kesesuaian indikator dan level kognitif (L1/L2/L3) TKA SMP' },
+                { id: 'smp_2', text: 'Struktur soal sesuai tipe (PG 4 opsi A–D, PGK Kategori 3 pernyataan B/S, atau MCMA)' },
+                { id: 'smp_3', text: 'Ketepatan konsep, rumus, dan data stimulus soal' },
+                { id: 'smp_4', text: 'Kunci jawaban valid dan pengecoh berfungsi homogen' },
+                { id: 'smp_5', text: 'Pembahasan lengkap beserta langkah penyelesaian' }
             ],
             TKA_SMA: [
-                { id: 'sma_1', text: 'Tingkat analisis & HOTS sesuai standar TKA SMA' },
-                { id: 'sma_2', text: 'Struktur sesuai tipe: PG (A–E), PGK Kategori (4 pernyataan B/S), atau MCMA' },
-                { id: 'sma_3', text: 'Stimulus kontekstual bebas ambiguitas' },
+                { id: 'sma_1', text: 'Kesesuaian kompetensi HOTS / penalaran (L1/L2/L3) TKA SMA' },
+                { id: 'sma_2', text: 'Struktur soal sesuai tipe (PG 5 opsi A–E, PGK Kategori 4 pernyataan B/S, atau MCMA)' },
+                { id: 'sma_3', text: 'Keakuratan stimulus teks, grafik, tabel, atau notasi ilmiah' },
                 { id: 'sma_4', text: 'Kunci jawaban terverifikasi benar' },
                 { id: 'sma_5', text: 'Pembahasan sistematis dan mendalam' }
             ],
             UTBK: [
-                { id: 'utbk_1', text: 'Karakter soal penalaran & literasi sesuai standar SNBT UTBK' },
-                { id: 'utbk_2', text: 'Format 5 opsi (A–E) atau MCMA tanpa PGK Benar/Salah' },
-                { id: 'utbk_3', text: 'Tidak ada jebakan kalimat yang tidak relevan' },
+                { id: 'utbk_1', text: 'Kesesuaian karakteristik soal SNBT / UTBK (penalaran, literasi, atau kuantitatif)' },
+                { id: 'utbk_2', text: 'Menggunakan 5 pilihan jawaban (A–E) sesuai standar UTBK' },
+                { id: 'utbk_3', text: 'Stimulus padat, relevan, dan bebas ambiguitas' },
                 { id: 'utbk_4', text: 'Kunci jawaban tepat dan teruji' },
                 { id: 'utbk_5', text: 'Pembahasan ringkas, logis, dan tepat sasaran' }
             ]
@@ -629,7 +668,7 @@
         function createDefaultSamplePackages() {
             const now = Date.now();
 
-            // PAKET 1: TKA SD — Matematika (Akmal, 30 soal)
+            // PAKET 1: TKA SD — Matematika (Dilvy, 30 soal)
             const pkg1Questions = [
                 {
                     num: '1',
@@ -647,9 +686,9 @@
                     answerKey: 'B',
                     explanation: 'Total kue mula-mula = 8/8 bagian. Bagian yang diberikan = 3/8 + 2/8 = 5/8 bagian. Sisa kue Ibu = 8/8 - 5/8 = 3/8 bagian. Jadi, jawaban yang benar adalah B.',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
-                    status: 'READY',
+                    status: 'acc',
                     note: 'Format pecahan dan 4 opsi A–D sudah sesuai standar TKA SD.',
-                    vendorStatus: 'APPROVED',
+                    vendorStatus: 'vendor_acc',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 6
                 },
@@ -668,9 +707,9 @@
                     answerKey: '1. Benar, 2. Salah, 3. Benar',
                     explanation: 'Pernyataan 1: (2 × 60) + 15 = 135 menit (Benar). Pernyataan 2: 3 × 7 = 21 hari, bukan 24 hari (Salah). Pernyataan 3: 180 ÷ 60 = 3 menit (Benar).',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
-                    status: 'READY',
+                    status: 'acc',
                     note: 'PGK Kategori 3 pernyataan Benar/Salah rapi.',
-                    vendorStatus: 'APPROVED',
+                    vendorStatus: 'vendor_acc',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 5
                 },
@@ -690,9 +729,9 @@
                     answerKey: 'A, C',
                     explanation: 'Persegi (A) dan Belah ketupat (C) sama-sama memiliki empat sisi sama panjang serta diagonal yang berpotongan tegak lurus.',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: false, sd_5: true },
-                    status: 'REVISION',
+                    status: 'revisi',
                     note: 'Tambahkan keterangan singkat tentang diagonal jajar genjang di pembahasan.',
-                    vendorStatus: 'REVISION',
+                    vendorStatus: 'vendor_rev',
                     vendorNote: 'Vendor meminta penjelasan perbedaan diagonal persegi dan jajar genjang diperjelas.',
                     updatedAt: now - 3600000 * 4
                 }
@@ -719,9 +758,9 @@
                     checks: isReady
                         ? { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true }
                         : { sd_1: true, sd_2: true, sd_3: false, sd_4: false, sd_5: false },
-                    status: isReady ? 'READY' : 'PENDING',
+                    status: isReady ? 'acc' : 'pending',
                     note: '',
-                    vendorStatus: isVendorApproved ? 'APPROVED' : 'PENDING',
+                    vendorStatus: isVendorApproved ? 'vendor_acc' : 'pending',
                     vendorNote: '',
                     updatedAt: isReady ? now - 3600000 * 3.5 : null
                 });
@@ -745,9 +784,9 @@
                     answerKey: 'A',
                     explanation: 'Kalimat utama berada di awal paragraf yang menjelaskan manfaat membaca buku cerita setiap hari bagi siswa. Jawaban: A.',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
-                    status: 'READY',
+                    status: 'acc',
                     note: 'Sesuai standar TKA Bahasa Indonesia SD.',
-                    vendorStatus: 'APPROVED',
+                    vendorStatus: 'vendor_acc',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 3
                 },
@@ -766,9 +805,9 @@
                     answerKey: '1. Benar, 2. Salah, 3. Benar',
                     explanation: 'Pernyataan 1 dan 3 sesuai dengan isi cerita (Benar). Pernyataan 2 tidak sesuai karena peristiwa terjadi di jalan depan sekolah (Salah).',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: false, sd_5: true },
-                    status: 'REVISION',
+                    status: 'revisi',
                     note: 'Perbaiki sedikit tanda baca pada kalimat kedua stimulus.',
-                    vendorStatus: 'PENDING',
+                    vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 1.5
                 },
@@ -788,9 +827,9 @@
                     answerKey: 'A, C',
                     explanation: 'Kata "asri" (indah dan sedap dipandang) serta "sehat" (bebas dari penyakit/kotoran) menggambarkan kondisi lingkungan yang bersih dan indah. Jawaban: A dan C.',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
-                    status: 'READY',
+                    status: 'acc',
                     note: '',
-                    vendorStatus: 'APPROVED',
+                    vendorStatus: 'vendor_acc',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 2
                 }
@@ -816,15 +855,15 @@
                     checks: isReady
                         ? { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true }
                         : { sd_1: true, sd_2: true, sd_3: false, sd_4: false, sd_5: false },
-                    status: isReady ? 'READY' : 'PENDING',
+                    status: isReady ? 'acc' : 'pending',
                     note: '',
-                    vendorStatus: 'PENDING',
+                    vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: isReady ? now - 3600000 * 2.2 : null
                 });
             }
 
-            // PAKET 3: UTBK — Penalaran Umum (Dilvy, 2 soal; tersembunyi hingga UTBK dicentang aktif)
+            // PAKET 3: UTBK — Penalaran Umum (Akmal, 2 soal; tersembunyi hingga UTBK dicentang aktif)
             const pkg3Questions = [
                 {
                     num: '1',
@@ -843,9 +882,9 @@
                     answerKey: 'B',
                     explanation: 'Irisan antara siswa kelas XII dan peserta pelatihan pasti memperoleh sertifikat elektronik, sehingga sebagian siswa kelas XII mendapatkan sertifikat elektronik. Jawaban: B.',
                     checks: { utbk_1: true, utbk_2: true, utbk_3: true, utbk_4: true, utbk_5: true },
-                    status: 'READY',
+                    status: 'acc',
                     note: '',
-                    vendorStatus: 'PENDING',
+                    vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: now - 3600000 * 1.2
                 },
@@ -866,9 +905,9 @@
                     answerKey: 'C',
                     explanation: 'Misal pensil = p dan buku = p + 1.000. Maka 3(p + 1.000) + 2p = 19.000 => 5p = 16.000 => p = 3.200, buku = 4.200. Jadi 2(4.200) + 3(3.200) = 8.400 + 9.600 = Rp18.000,00. Jawaban: C.',
                     checks: { utbk_1: true, utbk_2: true, utbk_3: false, utbk_4: false, utbk_5: false },
-                    status: 'PENDING',
+                    status: 'pending',
                     note: '',
-                    vendorStatus: 'PENDING',
+                    vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: null
                 }
@@ -880,7 +919,7 @@
                     title: 'Paket 1 — TKA Matematika SD',
                     scope: 'TKA_SD',
                     subject: 'Matematika',
-                    writer: 'Akmal',
+                    writer: 'Dilvy',
                     createdAt: now - 3600000 * 8,
                     questions: pkg1Questions
                 },
@@ -898,7 +937,7 @@
                     title: 'Paket 1 — UTBK Penalaran Umum',
                     scope: 'UTBK',
                     subject: 'Penalaran Umum',
-                    writer: 'Dilvy',
+                    writer: 'Akmal',
                     createdAt: now - 3600000 * 3,
                     questions: pkg3Questions
                 }
@@ -943,17 +982,60 @@
             };
         }
 
+        function normalizeQuestionStatus(st) {
+            if (st === 'READY' || st === 'acc') return 'acc';
+            if (st === 'REVISION' || st === 'revisi') return 'revisi';
+            return 'pending';
+        }
+
+        function normalizeVendorStatus(vst) {
+            if (vst === 'APPROVED' || vst === 'vendor_acc') return 'vendor_acc';
+            if (vst === 'REVISION' || vst === 'vendor_rev') return 'vendor_rev';
+            return 'pending';
+        }
+
         let appState = loadAppState();
-        let currentView = 'PORTAL'; // 'PORTAL' | 'WRITER' | 'REVIEWER'
-        let loggedInWriter = 'Akmal';
-        let selectedScopeTab = 'ALL';
-        let selectedWriterFilter = 'ALL';
-        let selectedWriterSubjectPill = 'ALL';
-        let selectedGroupingMode = 'SCOPE_SUBJECT'; // 'SCOPE_SUBJECT' | 'WRITER' | 'FLAT'
+        let activeView = 'beranda'; // 'beranda' | 'penulis' | 'reviewer'
+        let activeWriter = 'Dilvy';
+        let activeScopeTab = 'ALL';
+        let reviewerWriterFilter = 'ALL';
+        let writerSubjectFilter = 'ALL';
+        let reviewerGroupBy = 'subject'; // 'subject' | 'writer' | 'flat'
         let expandedPackages = { pkg_tka_sd_mtk_1: true, pkg_tka_sd_bind_1: true, pkg_utbk_pu_1: false };
         let activeCriteriaEditorScope = 'TKA_SD';
         let editingTarget = null;
+        let pendingDeletePackageId = null;
         let settingsMenuOpen = false;
+
+        function saveSessionState() {
+            try {
+                const statusEl = document.getElementById('filter-status');
+                const searchEl = document.getElementById('filter-search');
+                const sessionPayload = {
+                    activeView,
+                    activeWriter,
+                    activeScopeTab,
+                    reviewerWriterFilter,
+                    writerSubjectFilter,
+                    reviewerGroupBy,
+                    statusFilter: statusEl ? statusEl.value : 'all',
+                    searchQuery: searchEl ? searchEl.value : ''
+                };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
+            } catch (err) {
+                // Abaikan error penyimpanan sesi
+            }
+        }
+
+        function loadSessionState() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (err) {
+                return null;
+            }
+        }
 
         function loadAppState() {
             try {
@@ -966,7 +1048,8 @@
                     subject: p.subject || inferSubjectFromTitle(p.title),
                     questions: (p.questions || []).map(q => ({
                         ...q,
-                        vendorStatus: q.vendorStatus || 'PENDING',
+                        status: normalizeQuestionStatus(q.status),
+                        vendorStatus: normalizeVendorStatus(q.vendorStatus),
                         vendorNote: q.vendorNote || ''
                     }))
                 }));
@@ -1064,8 +1147,8 @@
             tkaPackages.forEach(p => {
                 totalQuestions += p.questions.length;
                 p.questions.forEach(q => {
-                    if (q.vendorStatus === 'APPROVED') identifiedVendorApproved++;
-                    if (q.vendorStatus === 'REVISION') identifiedVendorRevision++;
+                    if (q.vendorStatus === 'vendor_acc') identifiedVendorApproved++;
+                    if (q.vendorStatus === 'vendor_rev') identifiedVendorRevision++;
                 });
             });
             return {
@@ -1109,8 +1192,9 @@
         // NAVIGASI PORTAL & RUANG KERJA
         // =====================================================================
         function goToPortalHome() {
-            currentView = 'PORTAL';
+            activeView = 'beranda';
             settingsMenuOpen = false;
+            saveSessionState();
             document.getElementById('homeView').classList.remove('hidden');
             document.getElementById('workspace-view').classList.add('hidden');
             document.getElementById('role-status-banner').classList.add('hidden');
@@ -1120,15 +1204,23 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function enterTentorWorkspace() {
+        function enterTentorWorkspace(overrideWriter, preserveFilters) {
             const sel = document.getElementById('portal-tentor-select');
-            loggedInWriter = sel && sel.value ? sel.value : (appState.writers[0] || 'Dilvy');
-            currentView = 'WRITER';
-            selectedScopeTab = 'ALL';
-            selectedWriterFilter = loggedInWriter;
-            selectedWriterSubjectPill = 'ALL';
-            selectedGroupingMode = 'SCOPE_SUBJECT';
+            const candidateWriter = overrideWriter || (sel && sel.value) || activeWriter || appState.writers[0] || 'Dilvy';
+            activeWriter = appState.writers.includes(candidateWriter)
+                ? candidateWriter
+                : (appState.writers[0] || 'Dilvy');
+            activeView = 'penulis';
+            if (!preserveFilters) {
+                activeScopeTab = 'ALL';
+                reviewerWriterFilter = activeWriter;
+                writerSubjectFilter = 'ALL';
+                reviewerGroupBy = 'subject';
+            } else {
+                reviewerWriterFilter = activeWriter;
+            }
             settingsMenuOpen = false;
+            saveSessionState();
 
             document.getElementById('homeView').classList.add('hidden');
             document.getElementById('workspace-view').classList.remove('hidden');
@@ -1139,35 +1231,51 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function enterReviewerWorkspace() {
+        function enterReviewerWorkspace(isFromRestore) {
             if (appState.reviewerPin && appState.reviewerPin.trim().length > 0) {
+                const alreadyUnlocked = sessionStorage.getItem(PIN_UNLOCK_SESSION_KEY) === appState.reviewerPin;
+                if (alreadyUnlocked) {
+                    activateReviewerMode(isFromRestore);
+                    return;
+                }
+                if (isFromRestore) {
+                    renderPortalHome();
+                }
                 document.getElementById('pin-verify-input').value = '';
                 document.getElementById('pin-verify-error').classList.add('hidden');
                 openModal('pin-login-modal');
                 setTimeout(() => document.getElementById('pin-verify-input').focus(), 80);
                 return;
             }
-            activateReviewerMode();
+            activateReviewerMode(isFromRestore);
         }
 
         function submitReviewerPinVerify(e) {
             e.preventDefault();
             const entered = document.getElementById('pin-verify-input').value.trim();
             if (entered === appState.reviewerPin) {
+                try {
+                    sessionStorage.setItem(PIN_UNLOCK_SESSION_KEY, entered);
+                } catch (err) {
+                    // Abaikan
+                }
                 closeModal('pin-login-modal');
-                activateReviewerMode();
+                activateReviewerMode(true);
             } else {
                 document.getElementById('pin-verify-error').classList.remove('hidden');
             }
         }
 
-        function activateReviewerMode() {
-            currentView = 'REVIEWER';
-            selectedScopeTab = 'ALL';
-            selectedWriterFilter = 'ALL';
-            selectedWriterSubjectPill = 'ALL';
-            selectedGroupingMode = 'SCOPE_SUBJECT';
+        function activateReviewerMode(preserveFilters) {
+            activeView = 'reviewer';
+            if (!preserveFilters) {
+                activeScopeTab = 'ALL';
+                reviewerWriterFilter = 'ALL';
+                writerSubjectFilter = 'ALL';
+                reviewerGroupBy = 'subject';
+            }
             settingsMenuOpen = false;
+            saveSessionState();
 
             document.getElementById('homeView').classList.add('hidden');
             document.getElementById('workspace-view').classList.remove('hidden');
@@ -1183,7 +1291,7 @@
         // =====================================================================
         function renderHeaderControls() {
             const box = document.getElementById('header-right-controls');
-            if (currentView === 'PORTAL') {
+            if (activeView === 'beranda') {
                 box.innerHTML = `
                     <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                         Beranda Portal
@@ -1192,10 +1300,10 @@
                 return;
             }
 
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 box.innerHTML = `
                     <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
-                        Tim Penulis: ${escapeHtml(loggedInWriter)}
+                        Tim Penulis: ${escapeHtml(activeWriter)}
                     </span>
                     <button type="button" onclick="goToPortalHome()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
                         Beranda
@@ -1216,12 +1324,9 @@
                 <!-- DROPDOWN PENGATURAN TUNGGAL -->
                 <div class="relative" id="settings-dropdown-wrapper">
                     <button type="button" onclick="toggleSettingsMenu(event)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm inline-flex items-center gap-1.5 transition">
-                        <svg class="w-4 h-4 text-[#1e3a8a]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
+                        <i class="fa-solid fa-gear text-[#1e3a8a]"></i>
                         <span>Pengaturan</span>
-                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
                     </button>
 
                     <div id="settings-dropdown-menu" class="${settingsMenuOpen ? '' : 'hidden'} absolute right-0 mt-2 w-72 rounded-2xl bg-white shadow-xl border border-slate-200 py-1.5 z-40">
@@ -1287,17 +1392,17 @@
             const textEl = document.getElementById('role-banner-text');
             const actEl = document.getElementById('role-banner-actions');
 
-            if (currentView === 'PORTAL') {
+            if (activeView === 'beranda') {
                 banner.classList.add('hidden');
                 return;
             }
 
             banner.classList.remove('hidden');
 
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 banner.className = 'bg-sky-50 border-b border-sky-200 text-sky-950 text-xs py-2.5 px-3 sm:px-6';
                 const writerPkgs = appState.packages.filter(
-                    p => p.writer === loggedInWriter && appState.activeScopes.includes(p.scope)
+                    p => p.writer === activeWriter && appState.activeScopes.includes(p.scope)
                 );
                 let latestTs = 0;
                 writerPkgs.forEach(p => {
@@ -1309,7 +1414,7 @@
 
                 textEl.innerHTML = `
                     <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-bold">Ruang Tim Penulis Soal</span>
-                    <span class="font-bold">Penulis: ${escapeHtml(loggedInWriter)}</span>
+                    <span class="font-bold">Penulis: ${escapeHtml(activeWriter)}</span>
                     <span class="text-sky-400">•</span>
                     <span>Update Terakhir: <strong>${formatWibDateTime(latestTs)}</strong></span>
                 `;
@@ -1349,7 +1454,7 @@
 
             const tentorSel = document.getElementById('portal-tentor-select');
             tentorSel.innerHTML = appState.writers
-                .map(w => `<option value="${escapeHtml(w)}" ${w === loggedInWriter ? 'selected' : ''}>${escapeHtml(w)}</option>`)
+                .map(w => `<option value="${escapeHtml(w)}" ${w === activeWriter ? 'selected' : ''}>${escapeHtml(w)}</option>`)
                 .join('');
 
             const pinBadge = document.getElementById('portal-reviewer-pin-badge');
@@ -1365,7 +1470,7 @@
             activePkgs.forEach(p => {
                 totalActiveQ += p.questions.length;
                 p.questions.forEach(q => {
-                    if (q.status === 'READY') readyActiveQ++;
+                    if (q.status === 'acc') readyActiveQ++;
                 });
             });
 
@@ -1455,12 +1560,12 @@
                 tabs.push({ key: sc, label: getScopeLabel(sc) });
             });
 
-            if (selectedScopeTab !== 'ALL' && !appState.activeScopes.includes(selectedScopeTab)) {
-                selectedScopeTab = 'ALL';
+            if (activeScopeTab !== 'ALL' && !appState.activeScopes.includes(activeScopeTab)) {
+                activeScopeTab = 'ALL';
             }
 
             container.innerHTML = tabs.map(t => {
-                const active = selectedScopeTab === t.key;
+                const active = activeScopeTab === t.key;
                 const cls = active
                     ? 'bg-[#1e3a8a] text-white shadow-sm'
                     : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
@@ -1473,83 +1578,86 @@
         }
 
         function selectScopeTab(tabKey) {
-            selectedScopeTab = tabKey;
-            selectedWriterSubjectPill = 'ALL';
+            activeScopeTab = tabKey;
+            writerSubjectFilter = 'ALL';
+            saveSessionState();
             renderWorkspace();
         }
 
         function renderWriterFilterDropdown() {
             const sel = document.getElementById('filter-writer');
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 sel.innerHTML = appState.writers
-                    .map(w => `<option value="${escapeHtml(w)}" ${loggedInWriter === w ? 'selected' : ''}>Penulis: ${escapeHtml(w)}</option>`)
+                    .map(w => `<option value="${escapeHtml(w)}" ${activeWriter === w ? 'selected' : ''}>Penulis: ${escapeHtml(w)}</option>`)
                     .join('');
                 return;
             }
 
             const options = ['<option value="ALL">Semua Penulis</option>'];
             appState.writers.forEach(w => {
-                options.push(`<option value="${escapeHtml(w)}" ${selectedWriterFilter === w ? 'selected' : ''}>${escapeHtml(w)}</option>`);
+                options.push(`<option value="${escapeHtml(w)}" ${reviewerWriterFilter === w ? 'selected' : ''}>${escapeHtml(w)}</option>`);
             });
             sel.innerHTML = options.join('');
         }
 
         function handleWriterFilterChange() {
             const val = document.getElementById('filter-writer').value;
-            if (currentView === 'WRITER') {
-                loggedInWriter = val;
-                selectedWriterFilter = val;
-                selectedWriterSubjectPill = 'ALL';
+            if (activeView === 'penulis') {
+                activeWriter = val;
+                reviewerWriterFilter = val;
+                writerSubjectFilter = 'ALL';
                 renderHeaderControls();
                 renderRoleBanner();
             } else {
-                selectedWriterFilter = val;
+                reviewerWriterFilter = val;
             }
+            saveSessionState();
             renderWorkspace();
         }
 
         function renderGroupingDropdown() {
             const grpSel = document.getElementById('filter-grouping');
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 grpSel.classList.add('hidden');
             } else {
                 grpSel.classList.remove('hidden');
-                grpSel.value = selectedGroupingMode;
+                grpSel.value = reviewerGroupBy;
             }
         }
 
         function handleGroupingChange() {
-            selectedGroupingMode = document.getElementById('filter-grouping').value;
+            reviewerGroupBy = document.getElementById('filter-grouping').value;
+            saveSessionState();
             renderPackagesList();
         }
 
         function renderWriterSubjectPills() {
             const bar = document.getElementById('writer-subject-pills-bar');
-            if (currentView !== 'WRITER') {
+            if (activeView !== 'penulis') {
                 bar.classList.add('hidden');
                 bar.innerHTML = '';
                 return;
             }
 
             const writerPkgs = appState.packages.filter(
-                p => p.writer === loggedInWriter && appState.activeScopes.includes(p.scope)
+                p => p.writer === activeWriter && appState.activeScopes.includes(p.scope)
             );
             const groupLabels = Array.from(new Set(writerPkgs.map(getGroupHeaderLabel)));
 
-            if (selectedWriterSubjectPill !== 'ALL' && !groupLabels.includes(selectedWriterSubjectPill)) {
-                selectedWriterSubjectPill = 'ALL';
+            if (writerSubjectFilter !== 'ALL' && !groupLabels.includes(writerSubjectFilter)) {
+                writerSubjectFilter = 'ALL';
             }
 
             bar.classList.remove('hidden');
             bar.classList.add('flex');
 
             const pills = [
-                `<button type="button" onclick="selectWriterSubjectPill('ALL')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${selectedWriterSubjectPill === 'ALL' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-sky-50'}">Semua Mapel (${writerPkgs.length} Paket)</button>`
+                `<button type="button" onclick="selectWriterSubjectPill('ALL')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${writerSubjectFilter === 'ALL' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-sky-50'}">Semua Mapel (${writerPkgs.length} Paket)</button>`
             ];
 
             groupLabels.forEach(lbl => {
                 const count = writerPkgs.filter(p => getGroupHeaderLabel(p) === lbl).length;
-                const active = selectedWriterSubjectPill === lbl;
+                const active = writerSubjectFilter === lbl;
                 pills.push(`
                     <button type="button" onclick="selectWriterSubjectPill('${escapeHtml(lbl)}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${active ? 'bg-sky-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-sky-50'}">
                         ${escapeHtml(lbl)} (${count})
@@ -1561,7 +1669,8 @@
         }
 
         function selectWriterSubjectPill(label) {
-            selectedWriterSubjectPill = label;
+            writerSubjectFilter = label;
+            saveSessionState();
             renderWorkspace();
         }
 
@@ -1570,9 +1679,9 @@
             const vendorActive = isTkaVendorPartnershipActive();
             const tkaStats = getActiveTkaStats();
 
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 const writerPkgs = appState.packages.filter(
-                    p => p.writer === loggedInWriter && appState.activeScopes.includes(p.scope)
+                    p => p.writer === activeWriter && appState.activeScopes.includes(p.scope)
                 );
                 let totalWriterQ = 0;
                 let readyWriterQ = 0;
@@ -1582,10 +1691,10 @@
                 writerPkgs.forEach(p => {
                     totalWriterQ += p.questions.length;
                     p.questions.forEach(q => {
-                        if (q.status === 'READY') readyWriterQ++;
-                        else if (q.status === 'REVISION') revWriterQ++;
-                        if (q.vendorStatus === 'APPROVED') writerVendorApproved++;
-                        if (q.vendorStatus === 'REVISION') writerVendorRevision++;
+                        if (q.status === 'acc') readyWriterQ++;
+                        else if (q.status === 'revisi') revWriterQ++;
+                        if (q.vendorStatus === 'vendor_acc') writerVendorApproved++;
+                        if (q.vendorStatus === 'vendor_rev') writerVendorRevision++;
                     });
                 });
 
@@ -1649,8 +1758,8 @@
             visiblePkgs.forEach(p => {
                 totalQ += p.questions.length;
                 p.questions.forEach(q => {
-                    if (q.status === 'READY') readyQ++;
-                    else if (q.status === 'REVISION') revQ++;
+                    if (q.status === 'acc') readyQ++;
+                    else if (q.status === 'revisi') revQ++;
                     else pendingQ++;
                 });
             });
@@ -1664,17 +1773,17 @@
                     </div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-emerald-700">Lolos Internal</div>
+                    <div class="text-[11px] font-bold text-emerald-700">ACC Internal</div>
                     <div class="mt-1 flex items-baseline justify-between">
                         <span class="text-xl font-extrabold text-emerald-600">${readyQ} Soal</span>
                         <span class="text-xs font-bold text-emerald-600">${totalQ > 0 ? Math.round((readyQ / totalQ) * 100) : 0}%</span>
                     </div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-amber-700">Revisi Internal</div>
+                    <div class="text-[11px] font-bold text-amber-700">Perlu Revisi</div>
                     <div class="mt-1 flex items-baseline justify-between">
                         <span class="text-xl font-extrabold text-amber-600">${revQ} Soal</span>
-                        <span class="text-xs font-semibold text-slate-500">${pendingQ} belum direview</span>
+                        <span class="text-xs font-semibold text-slate-500">${pendingQ} menunggu</span>
                     </div>
                 </div>
                 <div class="bg-blue-50/70 p-4 rounded-2xl border border-blue-200 shadow-sm">
@@ -1689,7 +1798,7 @@
 
         function renderVendorAccumulationPanel() {
             const container = document.getElementById('vendor-accumulation-container');
-            if (currentView !== 'REVIEWER' || !isTkaVendorPartnershipActive()) {
+            if (activeView !== 'reviewer' || !isTkaVendorPartnershipActive()) {
                 container.innerHTML = '';
                 return;
             }
@@ -1803,28 +1912,29 @@
         }
 
         function getFilteredPackagesForWorkspace(applyStatusAndSearch) {
+            saveSessionState();
             const statusFilter = document.getElementById('filter-status').value;
             const searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
 
             return appState.packages
                 .filter(pkg => {
                     if (!appState.activeScopes.includes(pkg.scope)) return false;
-                    if (selectedScopeTab !== 'ALL' && pkg.scope !== selectedScopeTab) return false;
-                    if (currentView === 'WRITER') {
-                        if (pkg.writer !== loggedInWriter) return false;
-                        if (selectedWriterSubjectPill !== 'ALL' && getGroupHeaderLabel(pkg) !== selectedWriterSubjectPill) return false;
+                    if (activeScopeTab !== 'ALL' && pkg.scope !== activeScopeTab) return false;
+                    if (activeView === 'penulis') {
+                        if (pkg.writer !== activeWriter) return false;
+                        if (writerSubjectFilter !== 'ALL' && getGroupHeaderLabel(pkg) !== writerSubjectFilter) return false;
                     }
-                    if (currentView === 'REVIEWER' && selectedWriterFilter !== 'ALL' && pkg.writer !== selectedWriterFilter) return false;
+                    if (activeView === 'reviewer' && reviewerWriterFilter !== 'ALL' && pkg.writer !== reviewerWriterFilter) return false;
                     return true;
                 })
                 .map(pkg => {
                     if (!applyStatusAndSearch) return pkg;
                     const filteredQuestions = pkg.questions.filter(q => {
-                        if (statusFilter === 'READY' && q.status !== 'READY') return false;
-                        if (statusFilter === 'REVISION' && q.status !== 'REVISION') return false;
-                        if (statusFilter === 'PENDING' && q.status !== 'PENDING') return false;
-                        if (statusFilter === 'VENDOR_APPROVED' && q.vendorStatus !== 'APPROVED') return false;
-                        if (statusFilter === 'VENDOR_REVISION' && q.vendorStatus !== 'REVISION') return false;
+                        if (statusFilter === 'acc' && q.status !== 'acc') return false;
+                        if (statusFilter === 'revisi' && q.status !== 'revisi') return false;
+                        if (statusFilter === 'pending' && q.status !== 'pending') return false;
+                        if (statusFilter === 'vendor_acc' && q.vendorStatus !== 'vendor_acc') return false;
+                        if (statusFilter === 'vendor_rev' && q.vendorStatus !== 'vendor_rev') return false;
 
                         if (searchQuery) {
                             const hay = `${q.num} ${q.topic} ${q.stem} ${q.note} ${q.vendorNote || ''} ${pkg.subject || ''}`.toLowerCase();
@@ -1851,16 +1961,16 @@
                 return;
             }
 
-            const effectiveGrouping = currentView === 'WRITER' ? 'SCOPE_SUBJECT' : selectedGroupingMode;
+            const effectiveGrouping = activeView === 'penulis' ? 'subject' : reviewerGroupBy;
 
-            if (effectiveGrouping === 'FLAT') {
+            if (effectiveGrouping === 'flat') {
                 container.innerHTML = packages.map(pkg => renderPackageAccordion(pkg)).join('');
                 return;
             }
 
             const groupsMap = new Map();
             packages.forEach(pkg => {
-                const groupKey = effectiveGrouping === 'WRITER'
+                const groupKey = effectiveGrouping === 'writer'
                     ? `Penulis: ${pkg.writer}`
                     : getGroupHeaderLabel(pkg);
                 if (!groupsMap.has(groupKey)) {
@@ -1877,12 +1987,12 @@
                 groupPkgs.forEach(p => {
                     grpQuestions += p.questions.length;
                     p.questions.forEach(q => {
-                        if (q.status === 'READY') grpReady++;
-                        else if (q.status === 'REVISION') grpRev++;
+                        if (q.status === 'acc') grpReady++;
+                        else if (q.status === 'revisi') grpRev++;
                     });
                 });
 
-                const headerAccent = currentView === 'WRITER'
+                const headerAccent = activeView === 'penulis'
                     ? 'bg-sky-100/80 border-sky-200 text-sky-950'
                     : 'bg-blue-50/90 border-blue-200 text-[#1e3a8a]';
 
@@ -1890,7 +2000,7 @@
                     <section class="space-y-3">
                         <div class="px-4 py-3 rounded-2xl border ${headerAccent} flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full ${currentView === 'WRITER' ? 'bg-sky-600' : 'bg-[#1e3a8a]'}"></span>
+                                <span class="w-2.5 h-2.5 rounded-full ${activeView === 'penulis' ? 'bg-sky-600' : 'bg-[#1e3a8a]'}"></span>
                                 <h2 class="text-sm sm:text-base font-extrabold tracking-tight">${escapeHtml(groupTitle)}</h2>
                                 <span class="text-xs font-semibold opacity-75">(${groupPkgs.length} Paket • ${grpQuestions} Soal)</span>
                             </div>
@@ -1912,12 +2022,63 @@
         function renderPackageAccordion(pkg) {
             const isExpanded = !!expandedPackages[pkg.id];
             const totalQ = pkg.questions.length;
-            const readyCount = pkg.questions.filter(q => q.status === 'READY').length;
-            const revCount = pkg.questions.filter(q => q.status === 'REVISION').length;
-            const vApprovedCount = pkg.questions.filter(q => q.vendorStatus === 'APPROVED').length;
-            const vRevCount = pkg.questions.filter(q => q.vendorStatus === 'REVISION').length;
+            const readyCount = pkg.questions.filter(q => q.status === 'acc').length;
+            const revCount = pkg.questions.filter(q => q.status === 'revisi').length;
+            const vApprovedCount = pkg.questions.filter(q => q.vendorStatus === 'vendor_acc').length;
+            const vRevCount = pkg.questions.filter(q => q.vendorStatus === 'vendor_rev').length;
             const scopeLabel = getScopeLabel(pkg.scope);
             const showVendorInfo = isScopeUnderVendor(pkg.scope);
+
+            const deleteBtnHtml = activeView === 'reviewer'
+                ? `
+                    <button type="button" onclick="event.stopPropagation(); openDeletePackageModal('${pkg.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 transition inline-flex items-center gap-1.5" title="Hapus Paket Soal">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        <span>Hapus Paket</span>
+                    </button>
+                `
+                : '';
+
+            const numberBoxesHtml = pkg.questions.map(q => {
+                let boxCls = 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200';
+                let titleHint = `No. ${q.num} — Menunggu QC`;
+                if (q.vendorStatus === 'vendor_rev') {
+                    boxCls = 'bg-amber-500 text-white border-amber-600 hover:bg-amber-600';
+                    titleHint = `No. ${q.num} — Revisi Vendor`;
+                } else if (q.status === 'revisi') {
+                    boxCls = 'bg-rose-500 text-white border-rose-600 hover:bg-rose-600';
+                    titleHint = `No. ${q.num} — Perlu Revisi Internal`;
+                } else if (q.vendorStatus === 'vendor_acc' || q.status === 'acc') {
+                    boxCls = 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600';
+                    titleHint = q.vendorStatus === 'vendor_acc'
+                        ? `No. ${q.num} — Lolos Vendor`
+                        : `No. ${q.num} — ACC Internal`;
+                }
+
+                return `
+                    <button type="button" onclick="jumpToQuestionCard('${pkg.id}', '${escapeHtml(q.num)}')" title="${escapeHtml(titleHint)}" class="w-8 h-8 rounded-lg border text-xs font-extrabold flex items-center justify-center transition ${boxCls}">
+                        ${escapeHtml(q.num)}
+                    </button>
+                `;
+            }).join('');
+
+            const navigatorBarHtml = `
+                <div class="px-4 sm:px-6 py-3 bg-white border-b border-slate-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
+                            Navigasi Cepat Nomor Soal (${totalQ} Butir)
+                        </span>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>ACC / Lolos</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>Revisi Internal</span>
+                            ${showVendorInfo ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Revisi Vendor</span>` : ''}
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 border border-slate-300 inline-block"></span>Menunggu QC</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 max-h-32 overflow-y-auto pr-1">
+                        ${numberBoxesHtml}
+                    </div>
+                </div>
+            `;
 
             const questionsHtml = isExpanded
                 ? pkg.filteredQuestions.map(q => renderQuestionCard(pkg, q)).join('')
@@ -1925,10 +2086,10 @@
 
             return `
                 <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div onclick="togglePackageAccordion('${pkg.id}')" class="px-4 sm:px-6 py-4 bg-slate-50/80 hover:bg-slate-100/80 transition cursor-pointer flex flex-wrap items-center justify-between gap-3 border-b ${isExpanded ? 'border-slate-200' : 'border-transparent'}">
+                    <div onclick="togglePackageAccordion('${pkg.id}')" class="px-4 sm:px-6 py-4 bg-slate-50/80 hover:bg-slate-100/80 transition cursor-pointer flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-8 h-8 rounded-xl bg-[#1e3a8a] text-white flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4 transition-transform ${isExpanded ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                <i class="fa-solid fa-chevron-right text-xs transition-transform ${isExpanded ? 'rotate-90' : ''}"></i>
                             </span>
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -1949,12 +2110,87 @@
                             ${revCount > 0 ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">Revisi: ${revCount}</span>` : ''}
                             ${showVendorInfo && vApprovedCount > 0 ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-blue-50 text-[#1e3a8a] border border-blue-200">Lolos Vendor: ${vApprovedCount}</span>` : ''}
                             ${showVendorInfo && vRevCount > 0 ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Revisi Vendor: ${vRevCount}</span>` : ''}
+                            ${deleteBtnHtml}
                         </div>
                     </div>
+
+                    ${navigatorBarHtml}
 
                     ${isExpanded ? `<div class="p-4 sm:p-6 space-y-5 bg-slate-50/30">${questionsHtml}</div>` : ''}
                 </article>
             `;
+        }
+
+        function jumpToQuestionCard(pkgId, qNum) {
+            const statusEl = document.getElementById('filter-status');
+            const searchEl = document.getElementById('filter-search');
+            let needRerender = false;
+
+            if (!expandedPackages[pkgId]) {
+                expandedPackages[pkgId] = true;
+                needRerender = true;
+            }
+            if (statusEl && statusEl.value !== 'all') {
+                statusEl.value = 'all';
+                needRerender = true;
+            }
+            if (searchEl && searchEl.value.trim() !== '') {
+                searchEl.value = '';
+                needRerender = true;
+            }
+
+            if (needRerender) {
+                renderWorkspace();
+            }
+
+            requestAnimationFrame(() => {
+                const targetId = `q-card-${pkgId}-${qNum}`;
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('question-jump-highlight');
+                    void el.offsetWidth;
+                    el.classList.add('question-jump-highlight');
+                    setTimeout(() => {
+                        el.classList.remove('question-jump-highlight');
+                    }, 3400);
+                }
+            });
+        }
+
+        function openDeletePackageModal(pkgId) {
+            if (activeView !== 'reviewer') return;
+            const pkg = appState.packages.find(p => p.id === pkgId);
+            if (!pkg) return;
+
+            pendingDeletePackageId = pkgId;
+            const summaryEl = document.getElementById('delete-package-summary');
+            summaryEl.innerHTML = `
+                <div><strong>Judul Paket:</strong> ${escapeHtml(pkg.title)}</div>
+                <div><strong>Jenjang &amp; Mapel:</strong> ${escapeHtml(getScopeLabel(pkg.scope))} — ${escapeHtml(pkg.subject || 'Umum')}</div>
+                <div><strong>Penulis Soal:</strong> ${escapeHtml(pkg.writer)}</div>
+                <div><strong>Jumlah Butir:</strong> ${pkg.questions.length} Soal</div>
+            `;
+            openModal('delete-package-modal');
+        }
+
+        function confirmDeletePackage() {
+            if (activeView !== 'reviewer' || !pendingDeletePackageId) return;
+            const idx = appState.packages.findIndex(p => p.id === pendingDeletePackageId);
+            if (idx === -1) {
+                closeModal('delete-package-modal');
+                return;
+            }
+            const removedTitle = appState.packages[idx].title;
+            appState.packages.splice(idx, 1);
+            delete expandedPackages[pendingDeletePackageId];
+            pendingDeletePackageId = null;
+
+            saveAppState();
+            closeModal('delete-package-modal');
+            renderRoleBanner();
+            renderWorkspace();
+            showToast(`Paket "${removedTitle}" berhasil dihapus.`);
         }
 
         function togglePackageAccordion(pkgId) {
@@ -1963,21 +2199,21 @@
         }
 
         function renderVendorBadge(vendorStatus) {
-            if (vendorStatus === 'APPROVED') {
+            if (vendorStatus === 'vendor_acc') {
                 return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-[#1e3a8a] border border-blue-300">Lolos Vendor</span>';
             }
-            if (vendorStatus === 'REVISION') {
+            if (vendorStatus === 'vendor_rev') {
                 return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300">Revisi Vendor</span>';
             }
             return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Menunggu Vendor</span>';
         }
 
         function renderQuestionCard(pkg, q) {
-            const statusBadge = q.status === 'READY'
-                ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Lolos Internal</span>'
-                : q.status === 'REVISION'
-                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Revisi Internal</span>'
-                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Belum Direview</span>';
+            const statusBadge = q.status === 'acc'
+                ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">ACC Internal</span>'
+                : q.status === 'revisi'
+                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Perlu Revisi</span>'
+                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Menunggu</span>';
 
             const showVendorSection = isScopeUnderVendor(pkg.scope);
             const vendorBadge = showVendorSection ? renderVendorBadge(q.vendorStatus) : '';
@@ -2024,7 +2260,7 @@
             }
 
             let rightPanelHtml = '';
-            if (currentView === 'WRITER') {
+            if (activeView === 'penulis') {
                 const internalNoteBox = q.note
                     ? `
                         <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
@@ -2093,13 +2329,13 @@
                                 ${vendorBadge}
                             </div>
                             <div class="grid grid-cols-3 gap-1.5">
-                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'PENDING')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'PENDING' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'pending')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'pending' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
                                     Menunggu
                                 </button>
-                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'APPROVED')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'APPROVED' ? 'bg-[#1e3a8a] text-white border-[#1e3a8a]' : 'bg-white text-[#1e3a8a] border-blue-200 hover:bg-blue-50'}">
+                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'vendor_acc')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'vendor_acc' ? 'bg-[#1e3a8a] text-white border-[#1e3a8a]' : 'bg-white text-[#1e3a8a] border-blue-200 hover:bg-blue-50'}">
                                     Lolos Vendor
                                 </button>
-                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'REVISION')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'REVISION' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">
+                                <button type="button" onclick="updateQuestionVendorStatus('${pkg.id}', '${q.num}', 'vendor_rev')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.vendorStatus === 'vendor_rev' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">
                                     Revisi Vendor
                                 </button>
                             </div>
@@ -2125,14 +2361,14 @@
                             <div class="space-y-1.5 border-t border-slate-200 pt-2.5">
                                 <label class="block text-[11px] font-bold text-slate-700">Keputusan Kurasi Internal</label>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'PENDING')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'PENDING' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
-                                        Pending
+                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'pending')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'pending' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
+                                        Menunggu
                                     </button>
-                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'READY')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'READY' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
-                                        ACC / Lolos
+                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'acc')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'acc' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
+                                        ACC Internal
                                     </button>
-                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'REVISION')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'REVISION' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-50'}">
-                                        Revisi
+                                    <button type="button" onclick="updateQuestionStatus('${pkg.id}', '${q.num}', 'revisi')" class="py-1.5 px-2 rounded-xl text-[11px] font-bold border transition ${q.status === 'revisi' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-50'}">
+                                        Perlu Revisi
                                     </button>
                                 </div>
                             </div>
@@ -2148,13 +2384,13 @@
                 `;
             }
 
-            const leftColSpan = currentView === 'WRITER' ? 'lg:col-span-8' : 'lg:col-span-7';
-            const editBtnHtml = currentView === 'REVIEWER'
+            const leftColSpan = activeView === 'penulis' ? 'lg:col-span-8' : 'lg:col-span-7';
+            const editBtnHtml = activeView === 'reviewer'
                 ? `<button type="button" onclick="openEditQuestionModal('${pkg.id}', '${q.num}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-white hover:bg-blue-50 text-[#1e3a8a] border border-blue-200 transition">Edit Soal</button>`
                 : '';
 
             return `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div id="q-card-${pkg.id}-${escapeHtml(q.num)}" class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm transition-colors">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div class="${leftColSpan} space-y-3.5">
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
@@ -2572,9 +2808,9 @@
                     answerKey,
                     explanation,
                     checks: {},
-                    status: 'PENDING',
+                    status: 'pending',
                     note: '',
-                    vendorStatus: 'PENDING',
+                    vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: Date.now()
                 });
@@ -2834,8 +3070,8 @@
             appState.packages.forEach(p => {
                 if (p.writer === oldName) p.writer = newName;
             });
-            if (loggedInWriter === oldName) loggedInWriter = newName;
-            if (selectedWriterFilter === oldName) selectedWriterFilter = newName;
+            if (activeWriter === oldName) activeWriter = newName;
+            if (reviewerWriterFilter === oldName) reviewerWriterFilter = newName;
             saveAppState();
             renderWritersModalBody();
             renderWorkspace();
@@ -2861,8 +3097,8 @@
         function removeWriterName(idx) {
             const removed = appState.writers[idx];
             appState.writers.splice(idx, 1);
-            if (loggedInWriter === removed) {
-                loggedInWriter = appState.writers[0] || '';
+            if (activeWriter === removed) {
+                activeWriter = appState.writers[0] || '';
             }
             saveAppState();
             renderWritersModalBody();
@@ -2886,6 +3122,15 @@
                 return;
             }
             appState.reviewerPin = val;
+            try {
+                if (val) {
+                    sessionStorage.setItem(PIN_UNLOCK_SESSION_KEY, val);
+                } else {
+                    sessionStorage.removeItem(PIN_UNLOCK_SESSION_KEY);
+                }
+            } catch (err) {
+                // Abaikan
+            }
             saveAppState();
             closeModal('pin-settings-modal');
             showToast(val ? 'PIN Reviewer berhasil diaktifkan.' : 'PIN Reviewer dinonaktifkan.');
@@ -2894,6 +3139,11 @@
         function clearReviewerPin() {
             appState.reviewerPin = '';
             document.getElementById('reviewer-pin-setting-input').value = '';
+            try {
+                sessionStorage.removeItem(PIN_UNLOCK_SESSION_KEY);
+            } catch (err) {
+                // Abaikan
+            }
             saveAppState();
             closeModal('pin-settings-modal');
             showToast('PIN Reviewer dihapus.');
@@ -2929,6 +3179,33 @@
         }
 
         window.addEventListener('DOMContentLoaded', function () {
+            const savedSession = loadSessionState();
+            if (savedSession && (savedSession.activeView === 'reviewer' || savedSession.activeView === 'penulis')) {
+                activeScopeTab = savedSession.activeScopeTab || 'ALL';
+                reviewerGroupBy = savedSession.reviewerGroupBy || 'subject';
+                writerSubjectFilter = savedSession.writerSubjectFilter || 'ALL';
+                reviewerWriterFilter = savedSession.reviewerWriterFilter || 'ALL';
+
+                const statusEl = document.getElementById('filter-status');
+                const searchEl = document.getElementById('filter-search');
+                if (statusEl && savedSession.statusFilter) {
+                    statusEl.value = savedSession.statusFilter;
+                }
+                if (searchEl && typeof savedSession.searchQuery === 'string') {
+                    searchEl.value = savedSession.searchQuery;
+                }
+
+                if (savedSession.activeView === 'penulis') {
+                    enterTentorWorkspace(savedSession.activeWriter, true);
+                    return;
+                }
+
+                if (savedSession.activeView === 'reviewer') {
+                    enterReviewerWorkspace(true);
+                    return;
+                }
+            }
+
             goToPortalHome();
         });
     </script>
