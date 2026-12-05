@@ -21,7 +21,7 @@
         .soal-justified {
             text-align: justify;
             text-justify: inter-word;
-            line-height: 1.68;
+            line-height: 1.72;
             overflow-wrap: anywhere;
             word-break: break-word;
         }
@@ -50,6 +50,14 @@
             animation: targetPulseRing 1.6s ease-out 2;
             border-color: #1e3a8a !important;
         }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .pin-shake {
+            animation: pinShake 0.35s ease-in-out;
+        }
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -72,15 +80,8 @@
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="goToPortalHome()" class="w-11 h-11 rounded-xl bg-[#1e3a8a] flex items-center justify-center shadow-sm shrink-0 border border-[#1e3a8a] hover:ring-2 hover:ring-[#1e3a8a] transition" title="Beranda First Step Edu">
-                    <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M32 10L6 22L32 34L58 22L32 10Z" fill="#fbbf24"/>
-                        <path d="M16 27.5V37C16 41.5 23.2 45 32 45C40.8 45 48 41.5 48 37V27.5L32 35L16 27.5Z" fill="#f59e0b"/>
-                        <path d="M54 24V38" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
-                        <circle cx="54" cy="39.5" r="2.5" fill="#fbbf24"/>
-                        <circle cx="48" cy="48" r="11" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
-                        <text x="48" y="52.5" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a" font-family="Inter, sans-serif">1</text>
-                    </svg>
+                <button type="button" id="brand-logo-btn" onclick="handleBrandLogoClick()" class="w-11 h-11 rounded-xl bg-[#1e3a8a] flex items-center justify-center shadow-sm shrink-0 border border-[#1e3a8a] overflow-hidden hover:ring-2 hover:ring-[#1e3a8a] transition relative" title="First Step Edu">
+                    <span id="brand-logo-render" class="w-full h-full flex items-center justify-center overflow-hidden"></span>
                 </button>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
@@ -178,12 +179,13 @@
                             </div>
                             <h2 class="text-lg sm:text-xl font-extrabold text-white">Masuk sebagai Reviewer</h2>
                         </div>
-                        <span id="portal-reviewer-pin-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                            PIN Aktif
+                        <span id="portal-reviewer-pin-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-blue-100 border border-white/20">
+                            Akses Langsung
                         </span>
                     </div>
 
-                    <button type="button" onclick="enterReviewerWorkspace()" class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition flex items-center justify-center gap-2">
+                    <button type="button" onclick="enterReviewerWorkspace(false)" class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition flex items-center justify-center gap-2">
+                        <i id="portal-reviewer-btn-icon" class="fa-solid fa-arrow-right-to-bracket"></i>
                         <span>Masuk ke Ruang Kerja Reviewer</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
@@ -203,27 +205,23 @@
             <div id="scope-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Pemilih Penulis -->
                 <select id="filter-writer" onchange="handleWriterFilterChange()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></select>
 
-                <!-- Pengelompokan Paket (Reviewer) -->
                 <select id="filter-grouping" onchange="handleGroupingChange()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50/70 border border-blue-200 text-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                     <option value="subject">Kelompok: Jenjang — Mapel</option>
                     <option value="writer">Kelompok: Nama Penulis</option>
                     <option value="flat">Daftar Langsung</option>
                 </select>
 
-                <!-- Filter Status -->
                 <select id="filter-status" onchange="renderWorkspace()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                     <option value="all">Semua Status</option>
                     <option value="acc">ACC Internal</option>
-                    <option value="revisi">Perlu Revisi</option>
+                    <option value="revisi">Perlu Revisi Internal</option>
                     <option value="vendor_acc">Lolos Vendor</option>
                     <option value="vendor_rev">Revisi Vendor</option>
-                    <option value="pending">Menunggu</option>
+                    <option value="pending">Menunggu QC</option>
                 </select>
 
-                <!-- Pencarian -->
                 <div class="relative w-full sm:w-auto">
                     <input type="text" id="filter-search" oninput="renderWorkspace()" placeholder="Cari nomor, bab, teks..." class="pl-8 pr-3 py-1.5 rounded-xl text-xs bg-white border border-slate-200 text-slate-700 w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                     <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-2.5 top-2.5"></i>
@@ -264,11 +262,11 @@
     <!-- MODAL 1: IMPORT / UPLOAD SOAL (PDF / DOCX / TEKS)         -->
     <!-- ========================================================= -->
     <div id="import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
             <div class="px-5 sm:px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-bold">Import / Upload Paket Soal</h2>
-                    <p class="text-xs text-blue-200">Unggah PDF, Word (.docx), atau tempel naskah (PG, PGK Kategori Benar/Salah, &amp; MCMA)</p>
+                    <p class="text-xs text-blue-200">Otomatis membaca tabel metadata, pecahan susun, gambar ilustrasi PDF/DOCX, &amp; 30 nomor soal</p>
                 </div>
                 <button type="button" onclick="closeModal('import-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
                     <i class="fa-solid fa-xmark text-base"></i>
@@ -299,30 +297,44 @@
                     </div>
                     <div>
                         <label for="imp-title" class="block text-xs font-bold text-slate-700 mb-1">Judul Paket</label>
-                        <input type="text" id="imp-title" placeholder="Contoh: Paket 2 — TKA Matematika SD" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                        <input type="text" id="imp-title" placeholder="Contoh: Paket 01 — TKA Matematika SD" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                     </div>
                 </div>
 
                 <div>
                     <label for="imp-file" class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-slate-300 hover:border-[#1e3a8a] rounded-2xl bg-slate-50 hover:bg-blue-50/40 transition cursor-pointer text-center">
-                        <span class="text-xs font-bold text-slate-800">Pilih File PDF (.pdf), Word (.docx), atau Teks (.txt)</span>
-                        <span id="imp-file-status" class="text-[11px] text-slate-500 mt-0.5">Otomatis memisahkan Level Soal (L1/L2/L3) serta opsi PG / Benar-Salah / MCMA</span>
+                        <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-file-arrow-up mr-1.5 text-[#1e3a8a]"></i>Pilih File PDF (.pdf), Word (.docx), atau Teks (.txt)</span>
+                        <span id="imp-file-status" class="text-[11px] text-slate-500 mt-0.5">Mendukung ekstraksi teks rapi, pecahan susun, dan gambar diagram otomatis</span>
                         <input id="imp-file" type="file" accept=".pdf,.docx,.txt,.md" onchange="handleImportFileUpload(event)" class="hidden">
                     </label>
                 </div>
 
                 <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <label for="imp-raw-text" class="text-xs font-bold text-slate-700">Naskah Soal (Tempel dari Google Docs atau Edit Hasil Ekstraksi)</label>
-                        <span id="imp-preview-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1e3a8a] border border-blue-200">0 soal terdeteksi</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="imp-raw-text" class="text-xs font-bold text-slate-700">Hasil Ekstraksi Naskah / Tempel dari Google Docs</label>
+                        <div class="flex items-center gap-2">
+                            <span id="imp-preview-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1e3a8a] border border-blue-200">0 soal terdeteksi</span>
+                            <button type="button" onclick="updateImportPreviewCount(true)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-900 text-white transition">
+                                Pratinjau Hasil Ekstraksi
+                            </button>
+                        </div>
                     </div>
-                    <textarea id="imp-raw-text" rows="6" oninput="updateImportPreviewCount()" placeholder="Contoh format:&#10;1. [L2] Hasil dari 2/5 + 1/5 adalah ....&#10;A. 3/10&#10;B. 3/5&#10;C. 2/5&#10;D. 4/5&#10;Kunci: B&#10;Pembahasan: Penyebut sudah sama yaitu 5, sehingga 2 + 1 = 3." class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
+                    <textarea id="imp-raw-text" rows="5" oninput="updateImportPreviewCount(false)" placeholder="Unggah file PDF/DOCX di atas atau tempel naskah soal di sini..." class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
+                </div>
+
+                <!-- PANEL PRATINJAU HASIL EKSTRAKSI -->
+                <div id="imp-extraction-preview" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">Pratinjau Hasil Ekstraksi Soal</span>
+                        <div id="imp-type-breakdown" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold"></div>
+                    </div>
+                    <div id="imp-preview-list" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
                 </div>
             </div>
 
             <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
                 <button type="button" onclick="closeModal('import-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Batal</button>
-                <button type="button" onclick="submitImportPackage()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554] shadow-sm">
+                <button type="button" onclick="submitImportPackage()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">
                     Simpan Paket Soal
                 </button>
             </div>
@@ -330,64 +342,45 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 2: PENGATURAN KERJA SAMA VENDOR & JENJANG AKTIF     -->
+    <!-- MODAL 2: KERJA SAMA VENDOR & JENJANG AKTIF                -->
     <!-- ========================================================= -->
     <div id="partnership-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <div class="px-5 sm:px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-bold">Kerja Sama Vendor &amp; Jenjang Aktif</h2>
-                    <p class="text-xs text-blue-200">Centang jenjang yang aktif ditampilkan &amp; kelola mitra kerja sama vendor</p>
+                    <p class="text-xs text-blue-200">Centang jenjang yang sedang aktif dikerjakan dan atur kemitraan vendor</p>
                 </div>
                 <button type="button" onclick="closeModal('partnership-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
-            <div class="p-5 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-                <div class="space-y-2">
-                    <h3 class="text-xs font-extrabold text-[#1e3a8a] uppercase tracking-wide">1. Jenjang Aktif di Beranda &amp; Ruang Kerja</h3>
-                    <p class="text-[11px] text-slate-500">Hanya jenjang yang dicentang di bawah ini yang dihitung dan tampil pada statistik maupun tab kerja.</p>
-                    <div id="active-scopes-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-700">1. Jenjang Paket Aktif</h3>
+                    <div id="active-scopes-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
                 </div>
 
-                <div class="pt-4 border-t border-slate-200 space-y-2.5">
-                    <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">2. Kerja Sama Vendor</h3>
+                <div class="space-y-2.5 pt-2 border-t border-slate-200">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-700">2. Daftar Kerja Sama Vendor</h3>
                     <div id="vendor-partnerships-list" class="space-y-2.5"></div>
-                </div>
 
-                <div class="pt-4 border-t border-slate-200 space-y-2.5">
-                    <h3 class="text-xs font-extrabold text-[#1e3a8a] uppercase tracking-wide">3. Tambah Mitra Kerja Sama Vendor Baru</h3>
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                        <input type="text" id="new-vendor-name" placeholder="Nama Mitra / Vendor Baru..." class="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 mt-3">
+                        <div class="text-xs font-bold text-slate-800">Tambah Kerja Sama Vendor Baru</div>
+                        <input type="text" id="new-vendor-name" placeholder="Nama Mitra / Proyek Vendor..." class="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                         <div class="flex flex-wrap gap-3 text-xs">
-                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                <input type="checkbox" value="TKA_SD" class="new-vendor-scope w-4 h-4 rounded text-[#1e3a8a]" checked>
-                                <span>TKA SD</span>
-                            </label>
-                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                <input type="checkbox" value="TKA_SMP" class="new-vendor-scope w-4 h-4 rounded text-[#1e3a8a]" checked>
-                                <span>TKA SMP</span>
-                            </label>
-                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                <input type="checkbox" value="TKA_SMA" class="new-vendor-scope w-4 h-4 rounded text-[#1e3a8a]" checked>
-                                <span>TKA SMA</span>
-                            </label>
-                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
-                                <input type="checkbox" value="UTBK" class="new-vendor-scope w-4 h-4 rounded text-[#1e3a8a]">
-                                <span>UTBK</span>
-                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="TKA_SD" class="new-vendor-scope rounded text-[#1e3a8a]" checked><span>TKA SD</span></label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="TKA_SMP" class="new-vendor-scope rounded text-[#1e3a8a]"><span>TKA SMP</span></label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="TKA_SMA" class="new-vendor-scope rounded text-[#1e3a8a]"><span>TKA SMA</span></label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="UTBK" class="new-vendor-scope rounded text-[#1e3a8a]"><span>UTBK</span></label>
                         </div>
-                        <div class="flex justify-end">
-                            <button type="button" onclick="addNewVendorPartnership()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">
-                                + Tambah Kerja Sama
-                            </button>
-                        </div>
+                        <button type="button" onclick="addNewVendorPartnership()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">+ Tambah Kerja Sama</button>
                     </div>
                 </div>
             </div>
 
-            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
                 <button type="button" onclick="closeModal('partnership-modal')" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Selesai</button>
             </div>
         </div>
@@ -397,30 +390,27 @@
     <!-- MODAL 3: KELOLA KRITERIA QC PER JENJANG                   -->
     <!-- ========================================================= -->
     <div id="criteria-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <div class="px-5 sm:px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold">Kelola Kriteria QC Per Jenjang</h2>
-                    <p class="text-xs text-blue-200">Checklist indikator terpisah untuk TKA SD, TKA SMP, TKA SMA, dan UTBK</p>
+                    <h2 class="text-base font-bold">Kelola Kriteria QC per Jenjang</h2>
+                    <p class="text-xs text-blue-200">Atur checklist standar yang berbeda untuk TKA SD, SMP, SMA, dan UTBK</p>
                 </div>
                 <button type="button" onclick="closeModal('criteria-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
-            <div class="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                 <div id="criteria-scope-tabs" class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3"></div>
                 <div id="criteria-items-list" class="space-y-2"></div>
-
-                <div class="pt-2 flex gap-2">
-                    <input type="text" id="new-criterion-text" placeholder="Tambah indikator kriteria baru..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <button type="button" onclick="addCriterionItem()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554] shrink-0">
-                        + Tambah
-                    </button>
+                <div class="flex gap-2 pt-2 border-t border-slate-200">
+                    <input type="text" id="new-criterion-text" placeholder="Tambah indikator kriteria baru..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <button type="button" onclick="addCriterionItem()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">+ Tambah</button>
                 </div>
             </div>
 
-            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
                 <button type="button" onclick="closeModal('criteria-modal')" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Selesai</button>
             </div>
         </div>
@@ -430,29 +420,21 @@
     <!-- MODAL 4: KELOLA TIM PENULIS SOAL                          -->
     <!-- ========================================================= -->
     <div id="writers-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
-            <div class="px-5 sm:px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-bold">Kelola Tim Penulis Soal</h2>
-                    <p class="text-xs text-blue-200">Tambah, ubah nama, atau hapus daftar tim penulis soal</p>
-                </div>
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
+                <h2 class="text-base font-bold">Kelola Tim Penulis Soal</h2>
                 <button type="button" onclick="closeModal('writers-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
-
-            <div class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
                 <div id="writers-list-editor" class="space-y-2"></div>
-
-                <div class="pt-3 border-t border-slate-200 flex gap-2">
-                    <input type="text" id="new-writer-name" placeholder="Nama penulis baru..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <button type="button" onclick="addWriterName()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554] shrink-0">
-                        + Tambah
-                    </button>
+                <div class="flex gap-2 pt-2 border-t border-slate-200">
+                    <input type="text" id="new-writer-name" placeholder="Nama penulis baru..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    <button type="button" onclick="addWriterName()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">+ Tambah</button>
                 </div>
             </div>
-
-            <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
                 <button type="button" onclick="closeModal('writers-modal')" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Selesai</button>
             </div>
         </div>
@@ -464,26 +446,21 @@
     <div id="pin-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
-                <div>
-                    <h2 class="text-sm font-bold">Keamanan PIN Reviewer</h2>
-                    <p class="text-[11px] text-blue-200">Atur PIN 4–6 digit (kosongkan jika ingin masuk langsung tanpa PIN)</p>
-                </div>
+                <h2 class="text-base font-bold">Keamanan PIN Reviewer</h2>
                 <button type="button" onclick="closeModal('pin-settings-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
-                    <i class="fa-solid fa-xmark text-sm"></i>
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
             <div class="p-6 space-y-4">
-                <div class="space-y-1.5">
-                    <label for="reviewer-pin-setting-input" class="block text-xs font-bold text-slate-700">PIN Reviewer (4–6 digit angka, kosongkan untuk nonaktif)</label>
-                    <input type="text" id="reviewer-pin-setting-input" maxlength="6" inputmode="numeric" placeholder="Kosong = Tidak dikunci PIN" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-extrabold tracking-widest bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Pasang PIN 4–6 digit agar akses ke <strong>Ruang Kerja Reviewer</strong> terkunci dan memerlukan verifikasi PIN saat dibuka dari Beranda atau saat ruang dikunci.
+                </p>
+                <div>
+                    <label for="reviewer-pin-setting-input" class="block text-xs font-bold text-slate-700 mb-1">PIN Baru (Kosongkan untuk menonaktifkan)</label>
+                    <input type="password" id="reviewer-pin-setting-input" maxlength="6" inputmode="numeric" placeholder="Contoh: 1234" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
                 </div>
-            </div>
-            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-                <button type="button" onclick="clearReviewerPin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100">
-                    Hapus PIN
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeModal('pin-settings-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Batal</button>
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" onclick="clearReviewerPin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">Nonaktifkan PIN</button>
                     <button type="button" onclick="saveReviewerPinSetting()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Simpan PIN</button>
                 </div>
             </div>
@@ -491,42 +468,40 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 6: VERIFIKASI PIN SAAT MASUK REVIEWER               -->
+    <!-- MODAL 6: VERIFIKASI PIN MASUK REVIEWER                    -->
     <!-- ========================================================= -->
-    <div id="pin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
-                <div>
-                    <h2 class="text-sm font-bold">Verifikasi PIN Reviewer</h2>
-                    <p class="text-[11px] text-blue-200">Masukkan PIN untuk membuka ruang kerja</p>
+    <div id="pin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <form id="pin-login-dialog" onsubmit="submitReviewerPinVerify(event)" class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-[#0f172a] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400 text-sm"></i>
+                    <h2 class="text-sm font-bold">Masukkan PIN Reviewer</h2>
                 </div>
-                <button type="button" onclick="closeModal('pin-login-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
+                <button type="button" onclick="cancelReviewerPinLogin()" class="p-1 rounded-lg text-slate-400 hover:text-white">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
-            <form onsubmit="submitReviewerPinVerify(event)" class="p-6 space-y-4">
-                <div>
-                    <label for="pin-verify-input" class="block text-xs font-bold text-slate-700 mb-1.5">PIN Reviewer</label>
-                    <input type="password" id="pin-verify-input" inputmode="numeric" maxlength="6" placeholder="••••" class="w-full px-4 py-2.5 rounded-xl text-center text-base font-extrabold tracking-[0.35em] bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
-                    <p id="pin-verify-error" class="hidden mt-2 text-xs font-bold text-rose-600 text-center">PIN salah. Silakan coba lagi.</p>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-600">Masukkan PIN untuk membuka ruang kerja kurasi dan pengaturan Reviewer.</p>
+                <input type="password" id="pin-verify-input" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full px-4 py-3 rounded-xl text-center text-lg font-black tracking-[0.4em] bg-slate-50 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                <p id="pin-verify-error" class="hidden text-xs font-bold text-rose-600 text-center">PIN tidak sesuai. Silakan coba lagi.</p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="cancelReviewerPinLogin()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Kembali</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Buka Ruang Kerja</button>
                 </div>
-                <div class="flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeModal('pin-login-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Masuk</button>
-                </div>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL 7: EDIT MANUAL PER NOMOR SOAL                       -->
+    <!-- MODAL 7: EDIT SOAL MANUAL + GAMBAR STIMULUS               -->
     <!-- ========================================================= -->
     <div id="edit-question-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
             <div class="px-5 sm:px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
                 <div>
-                    <h2 id="edit-q-header-title" class="text-base font-bold">Edit Soal</h2>
-                    <p class="text-xs text-blue-200">Sesuaikan naskah soal, level kognitif, tipe (PG / PGK Kategori Benar-Salah / MCMA), kunci, &amp; pembahasan</p>
+                    <h2 id="edit-q-header-title" class="text-base font-bold">Edit Butir Soal</h2>
+                    <p class="text-xs text-blue-200">Perbaiki metadata, teks soal, gambar ilustrasi, pilihan jawaban, atau pembahasan</p>
                 </div>
                 <button type="button" onclick="closeModal('edit-question-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
                     <i class="fa-solid fa-xmark text-base"></i>
@@ -534,7 +509,7 @@
             </div>
 
             <div class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label for="edit-q-num" class="block text-xs font-bold text-slate-700 mb-1">Nomor Soal</label>
                         <input type="text" id="edit-q-num" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 border border-slate-300 text-slate-800">
@@ -543,34 +518,62 @@
                         <label for="edit-q-level" class="block text-xs font-bold text-slate-700 mb-1">Level Soal</label>
                         <select id="edit-q-level" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 border border-slate-300 text-slate-800">
                             <option value="L1">L1 (Pemahaman)</option>
-                            <option value="L2">L2 (Aplikasi)</option>
+                            <option value="L2">L2 (Penerapan)</option>
                             <option value="L3">L3 (Penalaran)</option>
                         </select>
                     </div>
                     <div>
                         <label for="edit-q-type" class="block text-xs font-bold text-slate-700 mb-1">Tipe Soal</label>
-                        <select id="edit-q-type" onchange="renderEditQuestionAnswerFields()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-blue-50/70 border border-blue-300 text-[#1e3a8a]">
+                        <select id="edit-q-type" onchange="renderEditQuestionAnswerFields()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-50 border border-slate-300 text-slate-800">
                             <option value="PG">Pilihan Ganda (PG)</option>
                             <option value="PGK_BS">PGK Kategori (Benar/Salah)</option>
-                            <option value="MCMA">MCMA (Jawaban Benar &gt; 1)</option>
+                            <option value="MCMA">MCMA (Jawaban &gt; 1)</option>
                         </select>
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label for="edit-q-topic" class="block text-xs font-bold text-slate-700 mb-1">Materi / Topik</label>
-                        <input type="text" id="edit-q-topic" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800">
+                        <label for="edit-q-chapter" class="block text-xs font-bold text-slate-700 mb-1">Chapter / Bab</label>
+                        <input type="text" id="edit-q-chapter" placeholder="Contoh: Bilangan" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800">
+                    </div>
+                    <div>
+                        <label for="edit-q-topic" class="block text-xs font-bold text-slate-700 mb-1">Topic</label>
+                        <input type="text" id="edit-q-topic" placeholder="Contoh: Bilangan Rasional" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800">
+                    </div>
+                    <div>
+                        <label for="edit-q-concept" class="block text-xs font-bold text-slate-700 mb-1">Concept Title</label>
+                        <input type="text" id="edit-q-concept" placeholder="Judul konsep..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800">
                     </div>
                 </div>
 
                 <div>
-                    <label for="edit-q-stem" class="block text-xs font-bold text-slate-700 mb-1">Naskah Soal</label>
-                    <textarea id="edit-q-stem" rows="4" class="w-full p-3 rounded-xl text-xs leading-relaxed bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
+                    <label for="edit-q-stem" class="block text-xs font-bold text-slate-700 mb-1">Teks Stimulus / Pertanyaan (Gunakan a/b untuk pecahan)</label>
+                    <textarea id="edit-q-stem" rows="4" class="w-full p-3 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
                 </div>
 
-                <div id="edit-q-dynamic-fields" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"></div>
+                <!-- PENGELOLA GAMBAR STIMULUS -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">Gambar Ilustrasi / Diagram Soal (Opsional)</span>
+                        <div class="flex items-center gap-2">
+                            <label for="edit-q-image-input" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-[#1e3a8a] hover:bg-[#172554] text-white cursor-pointer transition">
+                                <i class="fa-solid fa-image mr-1"></i>Unggah / Ganti Gambar
+                                <input id="edit-q-image-input" type="file" accept="image/*" onchange="handleEditQuestionImageUpload(event)" class="hidden">
+                            </label>
+                            <button type="button" id="edit-q-remove-img-btn" onclick="removeEditQuestionImage()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+                                Hapus Gambar
+                            </button>
+                        </div>
+                    </div>
+                    <div id="edit-q-image-preview" class="text-xs text-slate-500">Belum ada gambar terpasang pada nomor ini.</div>
+                </div>
+
+                <div id="edit-q-dynamic-fields" class="space-y-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200"></div>
 
                 <div>
                     <label for="edit-q-explanation" class="block text-xs font-bold text-slate-700 mb-1">Pembahasan</label>
-                    <textarea id="edit-q-explanation" rows="4" class="w-full p-3 rounded-xl text-xs leading-relaxed bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
+                    <textarea id="edit-q-explanation" rows="3" class="w-full p-3 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"></textarea>
                 </div>
             </div>
 
@@ -614,6 +617,129 @@
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODAL 9: UBAH LOGO BRAND + ATUR UKURAN & POSISI           -->
+    <!-- ========================================================= -->
+    <div id="brand-logo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="px-6 py-4 bg-[#1e3a8a] text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-bold">Ubah Logo Brand &amp; Atur Ukuran</h2>
+                    <p class="text-[11px] text-blue-200">Sesuaikan zoom, posisi, dan bingkai logo agar tampil proporsional di header</p>
+                </div>
+                <button type="button" onclick="closeModal('brand-logo-modal')" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div id="brand-logo-preview-actual" class="w-11 h-11 rounded-xl bg-[#1e3a8a] border border-slate-300 flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></div>
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">Ukuran Asli Header</div>
+                            <p class="text-[11px] text-slate-500">Tampilan di pojok kiri atas (44×44 px)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 sm:border-l sm:border-slate-200 sm:pl-3">
+                        <div id="brand-logo-preview-large" class="w-16 h-16 rounded-2xl bg-[#1e3a8a] border border-slate-300 flex items-center justify-center overflow-hidden shrink-0 shadow-sm"></div>
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">Pratinjau Detail</div>
+                            <p class="text-[11px] text-slate-500">Gunakan slider di bawah untuk mengatur ukuran</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label for="brand-logo-file-input" class="flex flex-col items-center justify-center p-3 border-2 border-dashed border-slate-300 hover:border-[#1e3a8a] rounded-2xl bg-slate-50 hover:bg-blue-50/40 transition cursor-pointer text-center">
+                        <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-image mr-1.5 text-[#1e3a8a]"></i>Unggah Foto Logo</span>
+                        <span class="text-[11px] text-slate-500 mt-0.5">PNG, JPG, SVG, WEBP</span>
+                        <input id="brand-logo-file-input" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="handleBrandLogoFileSelect(event)" class="hidden">
+                    </label>
+                    <div class="flex flex-col justify-center space-y-1">
+                        <label for="brand-logo-url-input" class="block text-[11px] font-bold text-slate-700">Atau Tempel URL Gambar</label>
+                        <input type="text" id="brand-logo-url-input" oninput="handleBrandLogoUrlInput(this.value)" placeholder="https://.../logo.png" class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-[#1e3a8a]">Atur Ukuran &amp; Posisi Logo</span>
+                        <button type="button" onclick="resetBrandLogoTransform()" class="text-[11px] font-bold text-slate-600 hover:text-[#1e3a8a] underline">
+                            Reset Ukuran &amp; Posisi
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <label for="logo-scale-slider" class="font-bold text-slate-700">Zoom / Skala Logo</label>
+                            <span id="logo-scale-value" class="font-extrabold text-[#1e3a8a]">100%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="stepLogoScale(-10)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-100">−</button>
+                            <input type="range" id="logo-scale-slider" min="50" max="250" step="5" value="100" oninput="updateDraftLogoTransform('scale', this.value)" class="flex-1 accent-[#1e3a8a] cursor-pointer">
+                            <button type="button" onclick="stepLogoScale(10)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-slate-700 hover:bg-slate-100">+</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <label for="logo-offset-x-slider" class="font-bold text-slate-700">Geser Kiri / Kanan (X)</label>
+                                <span id="logo-offset-x-value" class="font-bold text-slate-600">0 px</span>
+                            </div>
+                            <input type="range" id="logo-offset-x-slider" min="-40" max="40" step="1" value="0" oninput="updateDraftLogoTransform('offsetX', this.value)" class="w-full accent-[#1e3a8a] cursor-pointer">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px]">
+                                <label for="logo-offset-y-slider" class="font-bold text-slate-700">Geser Atas / Bawah (Y)</label>
+                                <span id="logo-offset-y-value" class="font-bold text-slate-600">0 px</span>
+                            </div>
+                            <input type="range" id="logo-offset-y-slider" min="-40" max="40" step="1" value="0" oninput="updateDraftLogoTransform('offsetY', this.value)" class="w-full accent-[#1e3a8a] cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-blue-200/70">
+                        <div class="space-y-1">
+                            <span class="block text-[11px] font-bold text-slate-700">Mode Bingkai</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="logo-fit-contain-btn" onclick="updateDraftLogoTransform('fitMode', 'contain')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Pas Utuh</button>
+                                <button type="button" id="logo-fit-cover-btn" onclick="updateDraftLogoTransform('fitMode', 'cover')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Penuh Bingkai</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="block text-[11px] font-bold text-slate-700">Latar Kotak Logo</span>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="logo-bg-white-btn" onclick="updateDraftLogoTransform('bgMode', 'white')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Putih Bersih</button>
+                                <button type="button" id="logo-bg-navy-btn" onclick="updateDraftLogoTransform('bgMode', 'navy')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition">Biru Dongker</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+                <button type="button" onclick="resetBrandLogoToDefault()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100">
+                    Reset Default
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeModal('brand-logo-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70">Batal</button>
+                    <button type="button" onclick="saveBrandLogoSetting()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#1e3a8a] text-white hover:bg-[#172554]">Simpan Logo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 10: LIGHTBOX PERBESAR GAMBAR SOAL                   -->
+    <!-- ========================================================= -->
+    <div id="image-lightbox-modal" onclick="closeModal('image-lightbox-modal')" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-white rounded-2xl p-3 sm:p-4 shadow-2xl">
+            <button type="button" onclick="closeModal('image-lightbox-modal')" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-slate-900 text-white shadow-lg flex items-center justify-center hover:bg-rose-600 transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <img id="lightbox-img-el" src="" alt="Pratinjau Gambar Soal" class="max-h-[82vh] w-auto mx-auto rounded-xl object-contain">
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -623,9 +749,28 @@
                 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
-        const STORAGE_KEY = 'fse_question_tracker_v18';
-        const SESSION_KEY = 'fse_qc_session_v2';
-        const PIN_UNLOCK_SESSION_KEY = 'fse_qc_pin_unlocked_v1';
+        const STORAGE_KEY = 'fse_question_tracker_v21';
+        const SESSION_KEY = 'fse_qc_session_v4';
+        const PIN_UNLOCK_SESSION_KEY = 'fse_qc_pin_unlocked_v3';
+
+        const DEFAULT_BRAND_SVG = `
+            <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 10L6 22L32 34L58 22L32 10Z" fill="#fbbf24"/>
+                <path d="M16 27.5V37C16 41.5 23.2 45 32 45C40.8 45 48 41.5 48 37V27.5L32 35L16 27.5Z" fill="#f59e0b"/>
+                <path d="M54 24V38" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="54" cy="39.5" r="2.5" fill="#fbbf24"/>
+                <circle cx="48" cy="48" r="11" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+                <text x="48" y="52.5" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a" font-family="Inter, sans-serif">1</text>
+            </svg>
+        `;
+
+        const DEFAULT_LOGO_TRANSFORM = {
+            scale: 100,
+            offsetX: 0,
+            offsetY: 0,
+            fitMode: 'contain',
+            bgMode: 'white'
+        };
 
         const SCOPE_META = [
             { key: 'TKA_SD', label: 'TKA SD' },
@@ -668,23 +813,25 @@
         function createDefaultSamplePackages() {
             const now = Date.now();
 
-            // PAKET 1: TKA SD — Matematika (Dilvy, 30 soal)
             const pkg1Questions = [
                 {
                     num: '1',
-                    level: 'L2',
+                    level: 'L1',
                     type: 'PG',
-                    topic: 'Bilangan Pecahan',
-                    stem: 'Ibu memotong sebuah kue bolu menjadi 8 bagian sama besar. Sebanyak <span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> bagian diberikan kepada Dini dan <span class="frac"><span class="frac-num">2</span><span class="frac-den">8</span></span> bagian diberikan kepada Raka. Sisa kue bolu yang masih dimiliki Ibu adalah ....',
+                    chapter: 'Bilangan',
+                    topic: 'Bilangan Rasional',
+                    conceptTitle: 'Pecahan senilai menggunakan gambar dan simbol matematika',
+                    stem: 'Dua kelompok membuat kartu pecahan dari kertas persegi panjang berukuran sama. Bagian berarsir menunjukkan bagian kertas yang digunakan. Perhatikan kartu P dan Q.\nPasangan pecahan yang tepat untuk bagian berarsir pada kartu P dan Q adalah ....',
+                    imageUrl: '',
                     options: [
-                        'A. 2/8 bagian',
-                        'B. 3/8 bagian',
-                        'C. 5/8 bagian',
-                        'D. 6/8 bagian'
+                        'A. 2/3 dan 3/6',
+                        'B. 2/3 dan 4/6',
+                        'C. 1/3 dan 4/6',
+                        'D. 2/3 dan 4/8'
                     ],
                     statements: [],
                     answerKey: 'B',
-                    explanation: 'Total kue mula-mula = 8/8 bagian. Bagian yang diberikan = 3/8 + 2/8 = 5/8 bagian. Sisa kue Ibu = 8/8 - 5/8 = 3/8 bagian. Jadi, jawaban yang benar adalah B.',
+                    explanation: 'Kartu P dibagi menjadi 3 bagian sama besar, 2 diarsir (2/3). Kartu Q dibagi menjadi 6 bagian sama besar, 4 diarsir (4/6). 2/3 = 4/6 karena pembilang dan penyebut sama-sama dikalikan 2. Jadi, kedua kartu menunjukkan pecahan senilai.',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
                     status: 'acc',
                     note: 'Format pecahan dan 4 opsi A–D sudah sesuai standar TKA SD.',
@@ -696,16 +843,19 @@
                     num: '2',
                     level: 'L2',
                     type: 'PGK_BS',
+                    chapter: 'Geometri dan Pengukuran',
                     topic: 'Pengukuran Satuan Waktu',
+                    conceptTitle: 'Hubungan antar-satuan waktu',
                     stem: 'Siswa kelas VI mengikuti kegiatan latihan ujian sekolah dengan jadwal sesi berikut. Tentukan Benar atau Salah untuk setiap pernyataan terkait durasi waktu berikut!',
+                    imageUrl: '',
                     options: [],
                     statements: [
-                        { code: '1', text: '2 jam 15 menit sama dengan 135 menit.', answer: 'BENAR' },
-                        { code: '2', text: '3 pekan sama dengan 24 hari.', answer: 'SALAH' },
-                        { code: '3', text: '180 detik sama dengan 3 menit.', answer: 'BENAR' }
+                        { code: 'A', text: '2 jam 15 menit sama dengan 135 menit.', answer: 'BENAR' },
+                        { code: 'B', text: '3 pekan sama dengan 24 hari.', answer: 'SALAH' },
+                        { code: 'C', text: '180 detik sama dengan 3 menit.', answer: 'BENAR' }
                     ],
-                    answerKey: '1. Benar, 2. Salah, 3. Benar',
-                    explanation: 'Pernyataan 1: (2 × 60) + 15 = 135 menit (Benar). Pernyataan 2: 3 × 7 = 21 hari, bukan 24 hari (Salah). Pernyataan 3: 180 ÷ 60 = 3 menit (Benar).',
+                    answerKey: 'A. Benar, B. Salah, C. Benar',
+                    explanation: 'Pernyataan A: (2 × 60) + 15 = 135 menit (Benar). Pernyataan B: 3 × 7 = 21 hari, bukan 24 hari (Salah). Pernyataan C: 180 ÷ 60 = 3 menit (Benar).',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: true, sd_5: true },
                     status: 'acc',
                     note: 'PGK Kategori 3 pernyataan Benar/Salah rapi.',
@@ -717,8 +867,11 @@
                     num: '3',
                     level: 'L3',
                     type: 'MCMA',
+                    chapter: 'Geometri dan Pengukuran',
                     topic: 'Bangun Datar',
+                    conceptTitle: 'Sifat-sifat bangun datar segiempat',
                     stem: 'Perhatikan sifat-sifat bangun datar berikut:\n(1) Memiliki empat sisi sama panjang.\n(2) Kedua diagonalnya berpotongan tegak lurus.\nManakah bangun datar yang memiliki kedua sifat tersebut? (Pilih lebih dari satu jawaban benar)',
+                    imageUrl: '',
                     options: [
                         'A. Persegi',
                         'B. Persegi panjang',
@@ -744,8 +897,11 @@
                     num: String(i),
                     level: i % 3 === 0 ? 'L3' : i % 2 === 0 ? 'L2' : 'L1',
                     type: 'PG',
+                    chapter: i <= 15 ? 'Bilangan' : 'Geometri dan Pengukuran',
                     topic: i <= 15 ? 'Operasi Bilangan Cacah' : 'Keliling & Luas Bangun Datar',
+                    conceptTitle: '',
                     stem: `Sebuah koperasi sekolah memiliki ${i * 6} pensil yang akan dimasukkan ke dalam kotak kemasan. Jika setiap kotak berisi 6 pensil, banyak kotak yang dibutuhkan adalah ....`,
+                    imageUrl: '',
                     options: [
                         `A. ${i - 1} kotak`,
                         `B. ${i} kotak`,
@@ -766,14 +922,16 @@
                 });
             }
 
-            // PAKET 2: TKA SD — Bahasa Indonesia (Lisa, 30 soal; Total TKA = 60 soal)
             const pkg2Questions = [
                 {
                     num: '1',
                     level: 'L1',
                     type: 'PG',
+                    chapter: 'Pemahaman Teks',
                     topic: 'Ide Pokok Paragraf',
+                    conceptTitle: 'Menentukan ide pokok paragraf',
                     stem: 'Membaca buku cerita setiap hari memberikan banyak manfaat bagi siswa. Kegiatan ini dapat memperkaya kosakata sekaligus melatih daya imajinasi anak. Selain itu, membaca juga membantu meningkatkan konsentrasi saat belajar di kelas.\nIde pokok paragraf tersebut adalah ....',
+                    imageUrl: '',
                     options: [
                         'A. Manfaat membaca buku cerita setiap hari bagi siswa',
                         'B. Cara memilih buku cerita yang menarik di perpustakaan',
@@ -794,16 +952,19 @@
                     num: '2',
                     level: 'L2',
                     type: 'PGK_BS',
+                    chapter: 'Teks Fiksi',
                     topic: 'Pemahaman Teks Fiksi',
+                    conceptTitle: 'Menilai kesesuaian pernyataan dengan teks',
                     stem: 'Rani melihat nenek kesulitan membawa belanjaan saat menyeberang jalan di depan sekolah. Rani segera membantu membawakan tas belanjaan nenek hingga sampai ke seberang jalan dengan selamat.\nTentukan Benar atau Salah untuk setiap pernyataan berikut!',
+                    imageUrl: '',
                     options: [],
                     statements: [
-                        { code: '1', text: 'Rani memiliki sikap peduli terhadap sesama.', answer: 'BENAR' },
-                        { code: '2', text: 'Peristiwa terjadi di dalam ruang kelas.', answer: 'SALAH' },
-                        { code: '3', text: 'Rani membantu nenek sampai ke seberang jalan.', answer: 'BENAR' }
+                        { code: 'A', text: 'Rani memiliki sikap peduli terhadap sesama.', answer: 'BENAR' },
+                        { code: 'B', text: 'Peristiwa terjadi di dalam ruang kelas.', answer: 'SALAH' },
+                        { code: 'C', text: 'Rani membantu nenek sampai ke seberang jalan.', answer: 'BENAR' }
                     ],
-                    answerKey: '1. Benar, 2. Salah, 3. Benar',
-                    explanation: 'Pernyataan 1 dan 3 sesuai dengan isi cerita (Benar). Pernyataan 2 tidak sesuai karena peristiwa terjadi di jalan depan sekolah (Salah).',
+                    answerKey: 'A. Benar, B. Salah, C. Benar',
+                    explanation: 'Pernyataan A dan C sesuai dengan isi cerita (Benar). Pernyataan B tidak sesuai karena peristiwa terjadi di jalan depan sekolah (Salah).',
                     checks: { sd_1: true, sd_2: true, sd_3: true, sd_4: false, sd_5: true },
                     status: 'revisi',
                     note: 'Perbaiki sedikit tanda baca pada kalimat kedua stimulus.',
@@ -815,8 +976,11 @@
                     num: '3',
                     level: 'L2',
                     type: 'MCMA',
+                    chapter: 'Kosakata',
                     topic: 'Kosakata & Makna Kata',
+                    conceptTitle: 'Makna kata dalam konteks kalimat',
                     stem: 'Perhatikan kalimat berikut: "Para warga bekerja sama membersihkan saluran air agar lingkungan tetap asri dan sehat."\nManakah kata yang memiliki makna berkaitan dengan kebersihan dan keindahan lingkungan pada kalimat tersebut? (Pilih lebih dari satu jawaban benar)',
+                    imageUrl: '',
                     options: [
                         'A. Asri',
                         'B. Saluran',
@@ -841,8 +1005,11 @@
                     num: String(i),
                     level: i % 2 === 0 ? 'L2' : 'L1',
                     type: 'PG',
+                    chapter: 'Pemahaman Teks',
                     topic: 'Informasi Tersurat',
+                    conceptTitle: '',
                     stem: 'Setiap hari Sabtu pagi, siswa SD Merdeka melakukan kerja bakti membersihkan taman sekolah. Kegiatan ini dipimpin oleh wali kelas masing-masing agar lingkungan sekolah selalu nyaman.\nKegiatan yang dilakukan siswa setiap hari Sabtu pagi adalah ....',
+                    imageUrl: '',
                     options: [
                         'A. Mengikuti lomba melukis taman',
                         'B. Kerja bakti membersihkan taman sekolah',
@@ -863,14 +1030,16 @@
                 });
             }
 
-            // PAKET 3: UTBK — Penalaran Umum (Akmal, 2 soal; tersembunyi hingga UTBK dicentang aktif)
             const pkg3Questions = [
                 {
                     num: '1',
                     level: 'L3',
                     type: 'PG',
+                    chapter: 'Logika',
                     topic: 'Penalaran Deduktif',
+                    conceptTitle: 'Silogisme kategorik sebagian',
                     stem: 'Semua peserta pelatihan literasi digital mendapatkan sertifikat elektronik. Sebagian siswa kelas XII mengikuti pelatihan literasi digital. Simpulan yang paling tepat berdasarkan kedua pernyataan tersebut adalah ....',
+                    imageUrl: '',
                     options: [
                         'A. Semua siswa kelas XII mendapatkan sertifikat elektronik',
                         'B. Sebagian siswa kelas XII mendapatkan sertifikat elektronik',
@@ -892,8 +1061,11 @@
                     num: '2',
                     level: 'L3',
                     type: 'PG',
+                    chapter: 'Kuantitatif',
                     topic: 'Penalaran Kuantitatif',
+                    conceptTitle: 'Sistem persamaan linear dua variabel',
                     stem: 'Harga 3 buku tulis dan 2 pensil adalah Rp19.000,00. Jika harga 1 buku tulis Rp1.000,00 lebih mahal daripada harga 1 pensil, harga 2 buku tulis dan 3 pensil adalah ....',
+                    imageUrl: '',
                     options: [
                         'A. Rp16.000,00',
                         'B. Rp17.000,00',
@@ -978,6 +1150,8 @@
                 ],
                 criteriaByScope: JSON.parse(JSON.stringify(DEFAULT_CRITERIA_BY_SCOPE)),
                 reviewerPin: '',
+                brandLogoDataUrl: '',
+                brandLogoTransform: { ...DEFAULT_LOGO_TRANSFORM },
                 packages: createDefaultSamplePackages()
             };
         }
@@ -995,17 +1169,33 @@
         }
 
         let appState = loadAppState();
-        let activeView = 'beranda'; // 'beranda' | 'penulis' | 'reviewer'
+        let activeView = 'beranda';
         let activeWriter = 'Dilvy';
         let activeScopeTab = 'ALL';
         let reviewerWriterFilter = 'ALL';
         let writerSubjectFilter = 'ALL';
-        let reviewerGroupBy = 'subject'; // 'subject' | 'writer' | 'flat'
+        let reviewerGroupBy = 'subject';
         let expandedPackages = { pkg_tka_sd_mtk_1: true, pkg_tka_sd_bind_1: true, pkg_utbk_pu_1: false };
         let activeCriteriaEditorScope = 'TKA_SD';
         let editingTarget = null;
         let pendingDeletePackageId = null;
         let settingsMenuOpen = false;
+        let draftBrandLogoValue = '';
+        let draftLogoTransform = { ...DEFAULT_LOGO_TRANSFORM };
+        let pendingExtractedImagesByNum = {};
+
+        function isReviewerPinEnabled() {
+            return Boolean(appState.reviewerPin && appState.reviewerPin.trim().length >= 4);
+        }
+
+        function isReviewerSessionUnlocked() {
+            if (!isReviewerPinEnabled()) return true;
+            try {
+                return sessionStorage.getItem(PIN_UNLOCK_SESSION_KEY) === appState.reviewerPin.trim();
+            } catch (err) {
+                return false;
+            }
+        }
 
         function saveSessionState() {
             try {
@@ -1023,7 +1213,7 @@
                 };
                 localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
             } catch (err) {
-                // Abaikan error penyimpanan sesi
+                // Abaikan
             }
         }
 
@@ -1048,6 +1238,10 @@
                     subject: p.subject || inferSubjectFromTitle(p.title),
                     questions: (p.questions || []).map(q => ({
                         ...q,
+                        chapter: q.chapter || '',
+                        topic: q.topic || '',
+                        conceptTitle: q.conceptTitle || '',
+                        imageUrl: q.imageUrl || '',
                         status: normalizeQuestionStatus(q.status),
                         vendorStatus: normalizeVendorStatus(q.vendorStatus),
                         vendorNote: q.vendorNote || ''
@@ -1061,6 +1255,8 @@
                     vendorLogs: Array.isArray(parsed.vendorLogs) ? parsed.vendorLogs : fallback.vendorLogs,
                     criteriaByScope: parsed.criteriaByScope || fallback.criteriaByScope,
                     reviewerPin: typeof parsed.reviewerPin === 'string' ? parsed.reviewerPin : '',
+                    brandLogoDataUrl: typeof parsed.brandLogoDataUrl === 'string' ? parsed.brandLogoDataUrl : '',
+                    brandLogoTransform: { ...DEFAULT_LOGO_TRANSFORM, ...(parsed.brandLogoTransform || {}) },
                     packages: normalizedPackages
                 };
             } catch (err) {
@@ -1083,7 +1279,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (err) {
-                showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+                showToast('Penyimpanan penuh. Kurangi gambar berukuran besar atau unduh backup.', 'error');
             }
         }
 
@@ -1096,9 +1292,23 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function formatStemHtml(raw) {
-            if (!raw) return '';
-            return String(raw).replace(/\n/g, '<br>');
+        // Merender pecahan bertumpuk bersih (misal "2/3" -> HTML susun) tanpa artefak "|"
+        function renderMathTextHtml(raw, preserveLineBreaks) {
+            let safe = escapeHtml(raw || '');
+            // Pecahan campuran: "3 1/2"
+            safe = safe.replace(
+                /(^|[\s(=\-+×÷])(\d{1,3})\s+(\d{1,3})\/(\d{1,3})(?=$|[\s).,;:!?=\-+×÷m²³%])/g,
+                '$1$2<span class="frac"><span class="frac-num">$3</span><span class="frac-den">$4</span></span>'
+            );
+            // Pecahan biasa: "2/3", "15/24"
+            safe = safe.replace(
+                /(^|[\s(=\-+×÷])(\d{1,3})\/(\d{1,3})(?=$|[\s).,;:!?=\-+×÷m²³%])/g,
+                '$1<span class="frac"><span class="frac-num">$2</span><span class="frac-den">$3</span></span>'
+            );
+            if (preserveLineBreaks) {
+                safe = safe.replace(/\n/g, '<br>');
+            }
+            return safe;
         }
 
         function formatWibDateTime(ts) {
@@ -1188,6 +1398,211 @@
             }, 2600);
         }
 
+        function openImageLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightbox-img-el').src = src;
+            openModal('image-lightbox-modal');
+        }
+
+        // =====================================================================
+        // RENDER & KUSTOMISASI LOGO BRAND + ZOOM & POSISI
+        // =====================================================================
+        function buildLogoInnerHtml(url, tf, isLargePreview) {
+            if (!url) return DEFAULT_BRAND_SVG;
+            const scaleVal = (Number(tf.scale) || 100) / 100;
+            const factor = isLargePreview ? 1.45 : 1;
+            const offX = (Number(tf.offsetX) || 0) * factor;
+            const offY = (Number(tf.offsetY) || 0) * factor;
+            const fitClass = tf.fitMode === 'cover' ? 'object-cover' : 'object-contain';
+            const styleAttr = `transform: translate(${offX}px, ${offY}px) scale(${scaleVal}); transform-origin: center center;`;
+            return `<img src="${escapeHtml(url)}" alt="Logo Brand" class="w-full h-full ${fitClass} select-none pointer-events-none" style="${styleAttr}" onerror="handleBrokenBrandLogo()">`;
+        }
+
+        function applyLogoContainerBg(el, url, tf) {
+            if (!el) return;
+            const useWhite = Boolean(url) && tf.bgMode !== 'navy';
+            el.classList.remove('bg-[#1e3a8a]', 'bg-white');
+            el.classList.add(useWhite ? 'bg-white' : 'bg-[#1e3a8a]');
+        }
+
+        function renderBrandLogo() {
+            const target = document.getElementById('brand-logo-render');
+            const btn = document.getElementById('brand-logo-btn');
+            if (!target || !btn) return;
+
+            const customUrl = (appState.brandLogoDataUrl || '').trim();
+            const tf = { ...DEFAULT_LOGO_TRANSFORM, ...(appState.brandLogoTransform || {}) };
+
+            applyLogoContainerBg(btn, customUrl, tf);
+            target.innerHTML = buildLogoInnerHtml(customUrl, tf, false);
+
+            btn.title = activeView === 'reviewer'
+                ? 'Klik untuk Ubah Logo Brand & Atur Ukuran'
+                : 'Beranda First Step Edu';
+        }
+
+        function handleBrokenBrandLogo() {
+            const target = document.getElementById('brand-logo-render');
+            const btn = document.getElementById('brand-logo-btn');
+            if (btn) {
+                btn.classList.remove('bg-white');
+                btn.classList.add('bg-[#1e3a8a]');
+            }
+            if (target) {
+                target.innerHTML = DEFAULT_BRAND_SVG;
+            }
+        }
+
+        function handleBrandLogoClick() {
+            if (activeView === 'reviewer') {
+                openBrandLogoModal();
+            } else {
+                goToPortalHome();
+            }
+        }
+
+        function openBrandLogoModal() {
+            settingsMenuOpen = false;
+            renderHeaderControls();
+            draftBrandLogoValue = (appState.brandLogoDataUrl || '').trim();
+            draftLogoTransform = { ...DEFAULT_LOGO_TRANSFORM, ...(appState.brandLogoTransform || {}) };
+
+            document.getElementById('brand-logo-file-input').value = '';
+            document.getElementById('brand-logo-url-input').value = draftBrandLogoValue.startsWith('data:') ? '' : draftBrandLogoValue;
+
+            syncLogoControlInputs();
+            renderBrandLogoPreview();
+            openModal('brand-logo-modal');
+        }
+
+        function syncLogoControlInputs() {
+            document.getElementById('logo-scale-slider').value = draftLogoTransform.scale;
+            document.getElementById('logo-scale-value').textContent = `${draftLogoTransform.scale}%`;
+            document.getElementById('logo-offset-x-slider').value = draftLogoTransform.offsetX;
+            document.getElementById('logo-offset-x-value').textContent = `${draftLogoTransform.offsetX} px`;
+            document.getElementById('logo-offset-y-slider').value = draftLogoTransform.offsetY;
+            document.getElementById('logo-offset-y-value').textContent = `${draftLogoTransform.offsetY} px`;
+
+            const containBtn = document.getElementById('logo-fit-contain-btn');
+            const coverBtn = document.getElementById('logo-fit-cover-btn');
+            containBtn.className = draftLogoTransform.fitMode === 'contain'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+            coverBtn.className = draftLogoTransform.fitMode === 'cover'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+
+            const whiteBtn = document.getElementById('logo-bg-white-btn');
+            const navyBtn = document.getElementById('logo-bg-navy-btn');
+            whiteBtn.className = draftLogoTransform.bgMode === 'white'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+            navyBtn.className = draftLogoTransform.bgMode === 'navy'
+                ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                : 'py-1.5 px-2 rounded-lg text-[11px] font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        }
+
+        function updateDraftLogoTransform(key, val) {
+            if (key === 'scale' || key === 'offsetX' || key === 'offsetY') {
+                draftLogoTransform[key] = parseInt(val, 10) || 0;
+            } else {
+                draftLogoTransform[key] = val;
+            }
+            syncLogoControlInputs();
+            renderBrandLogoPreview();
+        }
+
+        function stepLogoScale(delta) {
+            const next = Math.min(250, Math.max(50, (Number(draftLogoTransform.scale) || 100) + delta));
+            updateDraftLogoTransform('scale', next);
+        }
+
+        function resetBrandLogoTransform() {
+            draftLogoTransform = { ...DEFAULT_LOGO_TRANSFORM };
+            syncLogoControlInputs();
+            renderBrandLogoPreview();
+        }
+
+        function renderBrandLogoPreview() {
+            const actualBox = document.getElementById('brand-logo-preview-actual');
+            const largeBox = document.getElementById('brand-logo-preview-large');
+            if (!actualBox || !largeBox) return;
+
+            applyLogoContainerBg(actualBox, draftBrandLogoValue, draftLogoTransform);
+            applyLogoContainerBg(largeBox, draftBrandLogoValue, draftLogoTransform);
+
+            actualBox.innerHTML = buildLogoInnerHtml(draftBrandLogoValue, draftLogoTransform, false);
+            largeBox.innerHTML = buildLogoInnerHtml(draftBrandLogoValue, draftLogoTransform, true);
+        }
+
+        function handleBrandLogoFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type === 'image/svg+xml') {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    draftBrandLogoValue = e.target.result || '';
+                    document.getElementById('brand-logo-url-input').value = '';
+                    renderBrandLogoPreview();
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 360;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    draftBrandLogoValue = canvas.toDataURL('image/png');
+                    document.getElementById('brand-logo-url-input').value = '';
+                    renderBrandLogoPreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleBrandLogoUrlInput(val) {
+            draftBrandLogoValue = val.trim();
+            renderBrandLogoPreview();
+        }
+
+        function resetBrandLogoToDefault() {
+            draftBrandLogoValue = '';
+            draftLogoTransform = { ...DEFAULT_LOGO_TRANSFORM };
+            document.getElementById('brand-logo-file-input').value = '';
+            document.getElementById('brand-logo-url-input').value = '';
+            syncLogoControlInputs();
+            renderBrandLogoPreview();
+        }
+
+        function saveBrandLogoSetting() {
+            appState.brandLogoDataUrl = draftBrandLogoValue;
+            appState.brandLogoTransform = { ...draftLogoTransform };
+            saveAppState();
+            renderBrandLogo();
+            closeModal('brand-logo-modal');
+            showToast(draftBrandLogoValue ? 'Logo brand & ukuran berhasil disimpan.' : 'Logo brand dikembalikan ke default.');
+        }
+
         // =====================================================================
         // NAVIGASI PORTAL & RUANG KERJA
         // =====================================================================
@@ -1199,6 +1614,7 @@
             document.getElementById('workspace-view').classList.add('hidden');
             document.getElementById('role-status-banner').classList.add('hidden');
             document.getElementById('footer-reviewer-actions').classList.add('hidden');
+            renderBrandLogo();
             renderHeaderControls();
             renderPortalHome();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1225,6 +1641,7 @@
             document.getElementById('homeView').classList.add('hidden');
             document.getElementById('workspace-view').classList.remove('hidden');
             document.getElementById('footer-reviewer-actions').classList.add('hidden');
+            renderBrandLogo();
             renderHeaderControls();
             renderRoleBanner();
             renderWorkspace();
@@ -1232,19 +1649,21 @@
         }
 
         function enterReviewerWorkspace(isFromRestore) {
-            if (appState.reviewerPin && appState.reviewerPin.trim().length > 0) {
-                const alreadyUnlocked = sessionStorage.getItem(PIN_UNLOCK_SESSION_KEY) === appState.reviewerPin;
-                if (alreadyUnlocked) {
-                    activateReviewerMode(isFromRestore);
-                    return;
-                }
+            if (isReviewerPinEnabled() && !isReviewerSessionUnlocked()) {
                 if (isFromRestore) {
+                    document.getElementById('homeView').classList.remove('hidden');
+                    document.getElementById('workspace-view').classList.add('hidden');
+                    document.getElementById('role-status-banner').classList.add('hidden');
+                    renderBrandLogo();
+                    renderHeaderControls();
                     renderPortalHome();
                 }
-                document.getElementById('pin-verify-input').value = '';
-                document.getElementById('pin-verify-error').classList.add('hidden');
+                const pinInput = document.getElementById('pin-verify-input');
+                const errEl = document.getElementById('pin-verify-error');
+                pinInput.value = '';
+                errEl.classList.add('hidden');
                 openModal('pin-login-modal');
-                setTimeout(() => document.getElementById('pin-verify-input').focus(), 80);
+                setTimeout(() => pinInput.focus(), 80);
                 return;
             }
             activateReviewerMode(isFromRestore);
@@ -1252,8 +1671,12 @@
 
         function submitReviewerPinVerify(e) {
             e.preventDefault();
-            const entered = document.getElementById('pin-verify-input').value.trim();
-            if (entered === appState.reviewerPin) {
+            const pinInput = document.getElementById('pin-verify-input');
+            const errEl = document.getElementById('pin-verify-error');
+            const dialog = document.getElementById('pin-login-dialog');
+            const entered = pinInput.value.trim();
+
+            if (entered === appState.reviewerPin.trim()) {
                 try {
                     sessionStorage.setItem(PIN_UNLOCK_SESSION_KEY, entered);
                 } catch (err) {
@@ -1261,9 +1684,30 @@
                 }
                 closeModal('pin-login-modal');
                 activateReviewerMode(true);
+                showToast('PIN benar. Selamat datang di Ruang Kerja Reviewer.');
             } else {
-                document.getElementById('pin-verify-error').classList.remove('hidden');
+                errEl.classList.remove('hidden');
+                pinInput.value = '';
+                pinInput.focus();
+                dialog.classList.remove('pin-shake');
+                void dialog.offsetWidth;
+                dialog.classList.add('pin-shake');
             }
+        }
+
+        function cancelReviewerPinLogin() {
+            closeModal('pin-login-modal');
+            goToPortalHome();
+        }
+
+        function lockReviewerWorkspace() {
+            try {
+                sessionStorage.removeItem(PIN_UNLOCK_SESSION_KEY);
+            } catch (err) {
+                // Abaikan
+            }
+            goToPortalHome();
+            showToast('Ruang Kerja Reviewer dikunci kembali.');
         }
 
         function activateReviewerMode(preserveFilters) {
@@ -1280,6 +1724,7 @@
             document.getElementById('homeView').classList.add('hidden');
             document.getElementById('workspace-view').classList.remove('hidden');
             document.getElementById('footer-reviewer-actions').classList.remove('hidden');
+            renderBrandLogo();
             renderHeaderControls();
             renderRoleBanner();
             renderWorkspace();
@@ -1312,7 +1757,15 @@
                 return;
             }
 
-            // REVIEWER MODE
+            const lockBtnHtml = isReviewerPinEnabled()
+                ? `
+                    <button type="button" onclick="lockReviewerWorkspace()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1.5 transition" title="Kunci Ruang Reviewer">
+                        <i class="fa-solid fa-lock text-[11px]"></i>
+                        <span>Kunci Ruang</span>
+                    </button>
+                `
+                : '';
+
             box.innerHTML = `
                 <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#1e3a8a] text-white">
                     Mode Reviewer
@@ -1321,7 +1774,6 @@
                     + Import / Upload Soal
                 </button>
 
-                <!-- DROPDOWN PENGATURAN TUNGGAL -->
                 <div class="relative" id="settings-dropdown-wrapper">
                     <button type="button" onclick="toggleSettingsMenu(event)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm inline-flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-gear text-[#1e3a8a]"></i>
@@ -1351,6 +1803,13 @@
                                 <div class="text-[11px] text-slate-500">Tambah, ubah, atau hapus daftar tim penulis</div>
                             </div>
                         </button>
+                        <button type="button" onclick="openBrandLogoModal()" class="w-full text-left px-4 py-2.5 text-xs hover:bg-blue-50/70 transition flex items-start gap-2.5 border-t border-slate-100">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 shrink-0"></span>
+                            <div>
+                                <div class="font-bold text-slate-900">Ubah Logo Brand &amp; Ukuran</div>
+                                <div class="text-[11px] text-slate-500">Ganti logo &amp; atur zoom/posisi di pojok kiri atas</div>
+                            </div>
+                        </button>
                         <button type="button" onclick="openPinSettingsModal()" class="w-full text-left px-4 py-2.5 text-xs hover:bg-blue-50/70 transition flex items-start gap-2.5 border-t border-slate-100">
                             <span class="w-2 h-2 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
                             <div>
@@ -1360,6 +1819,8 @@
                         </button>
                     </div>
                 </div>
+
+                ${lockBtnHtml}
 
                 <button type="button" onclick="goToPortalHome()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition">
                     Beranda
@@ -1424,7 +1885,6 @@
                 return;
             }
 
-            // REVIEWER
             banner.className = 'bg-[#0f172a] border-b border-[#1e3a8a] text-blue-100 text-xs py-2.5 px-3 sm:px-6';
             const activeLabels = appState.activeScopes.map(getScopeLabel).join(', ') || 'Belum ada jenjang dipilih';
             textEl.innerHTML = `
@@ -1458,10 +1918,21 @@
                 .join('');
 
             const pinBadge = document.getElementById('portal-reviewer-pin-badge');
-            if (appState.reviewerPin && appState.reviewerPin.trim().length > 0) {
-                pinBadge.classList.remove('hidden');
+            const btnIcon = document.getElementById('portal-reviewer-btn-icon');
+            if (isReviewerPinEnabled()) {
+                if (isReviewerSessionUnlocked()) {
+                    pinBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+                    pinBadge.textContent = 'PIN Aktif (Terbuka)';
+                    if (btnIcon) btnIcon.className = 'fa-solid fa-lock-open';
+                } else {
+                    pinBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+                    pinBadge.textContent = 'PIN Aktif (Terkunci)';
+                    if (btnIcon) btnIcon.className = 'fa-solid fa-lock';
+                }
             } else {
-                pinBadge.classList.add('hidden');
+                pinBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-blue-100 border border-white/20';
+                pinBadge.textContent = 'Akses Langsung';
+                if (btnIcon) btnIcon.className = 'fa-solid fa-arrow-right-to-bracket';
             }
 
             const activePkgs = appState.packages.filter(p => appState.activeScopes.includes(p.scope));
@@ -1480,7 +1951,6 @@
 
             const cardsHtml = [];
 
-            // 1. Paket Masuk TKA (jika ada jenjang TKA aktif)
             if (appState.activeScopes.some(sc => sc.startsWith('TKA'))) {
                 cardsHtml.push(`
                     <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
@@ -1493,7 +1963,6 @@
                 `);
             }
 
-            // 2. Paket Masuk UTBK (HANYA muncul jika UTBK dicentang aktif)
             if (utbkStats.active) {
                 cardsHtml.push(`
                     <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
@@ -1506,7 +1975,6 @@
                 `);
             }
 
-            // 3. Lolos / ACC Internal
             const pctInternal = totalActiveQ > 0 ? Math.round((readyActiveQ / totalActiveQ) * 100) : 0;
             cardsHtml.push(`
                 <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
@@ -1518,7 +1986,6 @@
                 </div>
             `);
 
-            // 4. ACC Vendor TKA (akumulasi bersih)
             if (vendorActive) {
                 const vendorAccDisplay = Math.min(appState.vendorAccTka, tkaStats.totalQuestions || appState.vendorAccTka);
                 const pctVendor = tkaStats.totalQuestions > 0 ? Math.round((vendorAccDisplay / tkaStats.totalQuestions) * 100) : 0;
@@ -1749,7 +2216,6 @@
                 return;
             }
 
-            // REVIEWER STATS
             const visiblePkgs = getFilteredPackagesForWorkspace(false);
             let totalQ = 0;
             let readyQ = 0;
@@ -1780,7 +2246,7 @@
                     </div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-amber-700">Perlu Revisi</div>
+                    <div class="text-[11px] font-bold text-amber-700">Perlu Revisi Internal</div>
                     <div class="mt-1 flex items-baseline justify-between">
                         <span class="text-xl font-extrabold text-amber-600">${revQ} Soal</span>
                         <span class="text-xs font-semibold text-slate-500">${pendingQ} menunggu</span>
@@ -1937,7 +2403,7 @@
                         if (statusFilter === 'vendor_rev' && q.vendorStatus !== 'vendor_rev') return false;
 
                         if (searchQuery) {
-                            const hay = `${q.num} ${q.topic} ${q.stem} ${q.note} ${q.vendorNote || ''} ${pkg.subject || ''}`.toLowerCase();
+                            const hay = `${q.num} ${q.chapter || ''} ${q.topic || ''} ${q.conceptTitle || ''} ${q.stem} ${q.note} ${q.vendorNote || ''} ${pkg.subject || ''}`.toLowerCase();
                             if (!hay.includes(searchQuery)) return false;
                         }
                         return true;
@@ -2221,15 +2687,24 @@
             const typeLabel = q.type === 'PGK_BS'
                 ? 'PGK Kategori (Benar/Salah)'
                 : q.type === 'MCMA'
-                    ? 'MCMA (Jawaban > 1)'
+                    ? 'PGK MCMA (Jawaban > 1)'
                     : 'Pilihan Ganda (PG)';
+
+            const imageBlockHtml = q.imageUrl
+                ? `
+                    <div class="my-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+                        <img src="${escapeHtml(q.imageUrl)}" alt="Ilustrasi Soal No. ${escapeHtml(q.num)}" onclick="openImageLightbox(this.src)" class="max-h-56 w-auto rounded-xl object-contain cursor-zoom-in hover:opacity-95 transition">
+                        <span class="text-[10px] text-slate-400 mt-1.5">Klik gambar untuk memperbesar</span>
+                    </div>
+                `
+                : '';
 
             let choicesHtml = '';
             if (q.type === 'PGK_BS') {
                 const rows = (q.statements || []).map((st, idx) => `
                     <tr class="border-t border-slate-200">
-                        <td class="px-3 py-2 text-center font-bold text-slate-700">${idx + 1}</td>
-                        <td class="px-3 py-2 text-slate-800">${escapeHtml(st.text)}</td>
+                        <td class="px-3 py-2 text-center font-bold text-slate-700">${escapeHtml(st.code || String(idx + 1))}</td>
+                        <td class="px-3 py-2 text-slate-800">${renderMathTextHtml(st.text, false)}</td>
                         <td class="px-3 py-2 text-center font-extrabold ${st.answer === 'BENAR' ? 'text-emerald-700 bg-emerald-50/70' : 'text-slate-300'}">${st.answer === 'BENAR' ? '✓' : '—'}</td>
                         <td class="px-3 py-2 text-center font-extrabold ${st.answer === 'SALAH' ? 'text-rose-700 bg-rose-50/70' : 'text-slate-300'}">${st.answer === 'SALAH' ? '✓' : '—'}</td>
                     </tr>
@@ -2254,7 +2729,7 @@
                 const optItems = (q.options || []).map(opt => {
                     const isMcma = q.type === 'MCMA';
                     const prefix = isMcma ? '☐ ' : '';
-                    return `<div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800">${prefix}${escapeHtml(opt)}</div>`;
+                    return `<div class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800">${prefix}${renderMathTextHtml(opt, false)}</div>`;
                 }).join('');
                 choicesHtml = `<div class="space-y-1.5">${optItems}</div>`;
             }
@@ -2389,6 +2864,14 @@
                 ? `<button type="button" onclick="openEditQuestionModal('${pkg.id}', '${q.num}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-white hover:bg-blue-50 text-[#1e3a8a] border border-blue-200 transition">Edit Soal</button>`
                 : '';
 
+            const metaLineParts = [];
+            if (q.chapter) metaLineParts.push(q.chapter);
+            if (q.topic) metaLineParts.push(q.topic);
+
+            const conceptBannerHtml = q.conceptTitle
+                ? `<div class="text-[11px] font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80"><span class="font-bold text-slate-800">Concept Title:</span> ${escapeHtml(q.conceptTitle)}</div>`
+                : '';
+
             return `
                 <div id="q-card-${pkg.id}-${escapeHtml(q.num)}" class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm transition-colors">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -2398,14 +2881,18 @@
                                     <span class="px-2.5 py-1 rounded-xl text-xs font-black bg-[#1e3a8a] text-white">No. ${escapeHtml(q.num)}</span>
                                     ${q.level ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200">Level ${escapeHtml(q.level)}</span>` : ''}
                                     <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700">${escapeHtml(typeLabel)}</span>
-                                    ${q.topic ? `<span class="text-xs font-semibold text-slate-500">• ${escapeHtml(q.topic)}</span>` : ''}
+                                    ${metaLineParts.length ? `<span class="text-xs font-semibold text-slate-500">• ${escapeHtml(metaLineParts.join(' — '))}</span>` : ''}
                                 </div>
                                 ${editBtnHtml}
                             </div>
 
+                            ${conceptBannerHtml}
+
                             <div class="soal-justified text-xs sm:text-sm text-slate-800">
-                                ${formatStemHtml(q.stem)}
+                                ${renderMathTextHtml(q.stem, true)}
                             </div>
+
+                            ${imageBlockHtml}
 
                             ${choicesHtml}
 
@@ -2414,7 +2901,7 @@
                                     Kunci Jawaban: <span class="text-emerald-700">${escapeHtml(q.answerKey)}</span>
                                 </div>
                                 <div class="text-xs text-slate-700 leading-relaxed">
-                                    <strong class="text-slate-900">Pembahasan:</strong> ${escapeHtml(q.explanation || '-')}
+                                    <strong class="text-slate-900">Pembahasan:</strong> ${renderMathTextHtml(q.explanation || '-', true)}
                                 </div>
                             </div>
                         </div>
@@ -2505,7 +2992,7 @@
         }
 
         // =====================================================================
-        // MODAL EDIT SOAL MANUAL PER NOMOR
+        // MODAL EDIT SOAL MANUAL + GAMBAR STIMULUS
         // =====================================================================
         function openEditQuestionModal(pkgId, qNum) {
             const pkg = appState.packages.find(p => p.id === pkgId);
@@ -2518,12 +3005,65 @@
             document.getElementById('edit-q-num').value = q.num;
             document.getElementById('edit-q-level').value = q.level || 'L2';
             document.getElementById('edit-q-type').value = q.type || 'PG';
+            document.getElementById('edit-q-chapter').value = q.chapter || '';
             document.getElementById('edit-q-topic').value = q.topic || '';
+            document.getElementById('edit-q-concept').value = q.conceptTitle || '';
             document.getElementById('edit-q-stem').value = q.stem || '';
             document.getElementById('edit-q-explanation').value = q.explanation || '';
+            document.getElementById('edit-q-image-input').value = '';
 
+            renderEditQuestionImagePreview();
             renderEditQuestionAnswerFields();
             openModal('edit-question-modal');
+        }
+
+        function renderEditQuestionImagePreview() {
+            if (!editingTarget) return;
+            const previewEl = document.getElementById('edit-q-image-preview');
+            const removeBtn = document.getElementById('edit-q-remove-img-btn');
+            const imgSrc = editingTarget.draft.imageUrl || '';
+
+            if (imgSrc) {
+                removeBtn.classList.remove('hidden');
+                previewEl.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="Pratinjau Gambar" class="max-h-40 rounded-xl border border-slate-200 bg-white p-1.5 object-contain">`;
+            } else {
+                removeBtn.classList.add('hidden');
+                previewEl.textContent = 'Belum ada gambar terpasang pada nomor ini.';
+            }
+        }
+
+        function handleEditQuestionImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !editingTarget) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxW = 720;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    editingTarget.draft.imageUrl = canvas.toDataURL('image/png');
+                    renderEditQuestionImagePreview();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeEditQuestionImage() {
+            if (!editingTarget) return;
+            editingTarget.draft.imageUrl = '';
+            document.getElementById('edit-q-image-input').value = '';
+            renderEditQuestionImagePreview();
         }
 
         function renderEditQuestionAnswerFields() {
@@ -2536,15 +3076,15 @@
                 const stList = (draft.statements && draft.statements.length)
                     ? draft.statements
                     : [
-                        { code: '1', text: '', answer: 'BENAR' },
-                        { code: '2', text: '', answer: 'SALAH' },
-                        { code: '3', text: '', answer: 'BENAR' }
+                        { code: 'A', text: '', answer: 'BENAR' },
+                        { code: 'B', text: '', answer: 'SALAH' },
+                        { code: 'C', text: '', answer: 'BENAR' }
                     ];
                 draft.statements = stList;
 
                 const rowsHtml = stList.map((st, idx) => `
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200">
-                        <span class="sm:col-span-1 text-xs font-extrabold text-slate-600 text-center">#${idx + 1}</span>
+                        <span class="sm:col-span-1 text-xs font-extrabold text-slate-600 text-center">${escapeHtml(st.code || String.fromCharCode(65 + idx))}</span>
                         <input type="text" value="${escapeHtml(st.text)}" oninput="syncDraftStatementText(${idx}, this.value)" placeholder="Tulis pernyataan ${idx + 1}..." class="sm:col-span-8 px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-300">
                         <select onchange="syncDraftStatementAns(${idx}, this.value)" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 border border-blue-200 text-[#1e3a8a]">
                             <option value="BENAR" ${st.answer === 'BENAR' ? 'selected' : ''}>Benar</option>
@@ -2582,7 +3122,7 @@
                 </div>
                 <div class="pt-2">
                     <label for="edit-q-answer-key" class="block text-xs font-bold text-slate-700 mb-1">Kunci Jawaban</label>
-                    <input type="text" id="edit-q-answer-key" value="${escapeHtml(draft.answerKey || '')}" placeholder="${qType === 'MCMA' ? 'Contoh: A, C' : 'Contoh: B'}" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300">
+                    <input type="text" id="edit-q-answer-key" value="${escapeHtml(draft.answerKey || '')}" placeholder="${qType === 'MCMA' ? 'Contoh: B, D' : 'Contoh: B'}" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300">
                 </div>
             `;
         }
@@ -2601,8 +3141,8 @@
 
         function addDraftPgkStatement() {
             if (!editingTarget) return;
-            const nextNum = editingTarget.draft.statements.length + 1;
-            editingTarget.draft.statements.push({ code: String(nextNum), text: '', answer: 'BENAR' });
+            const nextChar = String.fromCharCode(65 + editingTarget.draft.statements.length);
+            editingTarget.draft.statements.push({ code: nextChar, text: '', answer: 'BENAR' });
             renderEditQuestionAnswerFields();
         }
 
@@ -2631,15 +3171,18 @@
             q.num = document.getElementById('edit-q-num').value.trim() || q.num;
             q.level = document.getElementById('edit-q-level').value;
             q.type = newType;
+            q.chapter = document.getElementById('edit-q-chapter').value.trim();
             q.topic = document.getElementById('edit-q-topic').value.trim();
+            q.conceptTitle = document.getElementById('edit-q-concept').value.trim();
             q.stem = document.getElementById('edit-q-stem').value;
+            q.imageUrl = editingTarget.draft.imageUrl || '';
             q.explanation = document.getElementById('edit-q-explanation').value;
 
             if (newType === 'PGK_BS') {
                 q.statements = editingTarget.draft.statements;
                 q.options = [];
                 q.answerKey = q.statements
-                    .map((s, i) => `${i + 1}. ${s.answer === 'BENAR' ? 'Benar' : 'Salah'}`)
+                    .map((s, i) => `${s.code || String.fromCharCode(65 + i)}. ${s.answer === 'BENAR' ? 'Benar' : 'Salah'}`)
                     .join(', ');
             } else {
                 q.options = editingTarget.draft.options;
@@ -2656,25 +3199,357 @@
         }
 
         // =====================================================================
-        // MODAL IMPORT / UPLOAD SOAL (PDF, DOCX, TEKS)
+        // MODAL IMPORT / UPLOAD SOAL + EKSTRAKTOR PDF & DOCX PRESISI TINGGI
         // =====================================================================
         function openImportModal() {
             const writerSel = document.getElementById('imp-writer');
             writerSel.innerHTML = appState.writers
                 .map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`)
                 .join('');
+            document.getElementById('imp-file').value = '';
             document.getElementById('imp-title').value = '';
             document.getElementById('imp-subject').value = '';
             document.getElementById('imp-raw-text').value = '';
-            document.getElementById('imp-file-status').textContent = 'Otomatis memisahkan Level Soal (L1/L2/L3) serta opsi PG / Benar-Salah / MCMA';
+            document.getElementById('imp-file-status').textContent = 'Mendukung ekstraksi teks rapi, pecahan susun, dan gambar diagram otomatis';
             document.getElementById('imp-preview-badge').textContent = '0 soal terdeteksi';
+            document.getElementById('imp-extraction-preview').classList.add('hidden');
+            pendingExtractedImagesByNum = {};
             openModal('import-modal');
+        }
+
+        function normalizeExtractedText(str) {
+            return String(str || '')
+                .replace(/\r\n?/g, '\n')
+                // Normalisasi huruf Cyrillic yang mirip huruf Latin dari ekspor PDF/Word (misal PGK MCМА)
+                .replace(/\u0410/g, 'A')
+                .replace(/\u0412/g, 'B')
+                .replace(/\u0421/g, 'C')
+                .replace(/\u0415/g, 'E')
+                .replace(/\u041A/g, 'K')
+                .replace(/\u041C/g, 'M')
+                .replace(/\u041D/g, 'H')
+                .replace(/\u041E/g, 'O')
+                .replace(/\u0420/g, 'P')
+                .replace(/\u0422/g, 'T')
+                .replace(/\u0425/g, 'X')
+                // Bersihkan sisa LaTeX pecahan dari teks mentah
+                .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+                .replace(/\$([^$]+)\$/g, '$1')
+                .replace(/\\times/g, '×')
+                .replace(/\\div/g, '÷')
+                .replace(/\\circ/g, '°')
+                .replace(/~/g, ' ')
+                .replace(/\|\s*=\s*\|\s*=/g, '')
+                .replace(/\|(?:\s*-+\s*\|)+/g, '');
+        }
+
+        // Menggabungkan angka pembilang & penyebut bertumpuk di PDF menjadi "num/den" sebelum menyusun baris
+        function reconstructPdfPageLinesWithFractions(rawItems) {
+            const items = rawItems
+                .filter(it => it.str && it.str.trim().length > 0)
+                .map(it => ({
+                    x: it.transform[4],
+                    y: it.transform[5],
+                    w: it.width || (it.str.length * 5),
+                    str: it.str.trim(),
+                    used: false
+                }));
+
+            // Deteksi pasangan pembilang (y lebih besar) di atas penyebut (y lebih kecil) pada kolom X yang berdekatan
+            for (let i = 0; i < items.length; i++) {
+                const top = items[i];
+                if (top.used || !/^\d{1,3}$/.test(top.str)) continue;
+                const topCenterX = top.x + (top.w / 2);
+
+                let bestBot = null;
+                let bestScore = Infinity;
+
+                for (let j = 0; j < items.length; j++) {
+                    if (i === j) continue;
+                    const bot = items[j];
+                    if (bot.used || !/^\d{1,3}$/.test(bot.str)) continue;
+                    const dy = top.y - bot.y;
+                    if (dy >= 4.5 && dy <= 22) {
+                        const botCenterX = bot.x + (bot.w / 2);
+                        const dx = Math.abs(topCenterX - botCenterX);
+                        if (dx <= 14) {
+                            const score = dy + (dx * 2);
+                            if (score < bestScore) {
+                                bestScore = score;
+                                bestBot = bot;
+                            }
+                        }
+                    }
+                }
+
+                if (bestBot) {
+                    top.str = `${top.str}/${bestBot.str}`;
+                    top.y = (top.y + bestBot.y) / 2;
+                    top.w = Math.max(top.w, bestBot.w);
+                    bestBot.used = true;
+                }
+            }
+
+            const activeItems = items.filter(it => !it.used);
+            activeItems.sort((a, b) => {
+                if (Math.abs(b.y - a.y) > 5) return b.y - a.y;
+                return a.x - b.x;
+            });
+
+            const rows = [];
+            activeItems.forEach(item => {
+                const lastRow = rows[rows.length - 1];
+                if (!lastRow || Math.abs(lastRow.y - item.y) > 5) {
+                    rows.push({ y: item.y, parts: [item] });
+                } else {
+                    lastRow.parts.push(item);
+                }
+            });
+
+            return rows.map(row => {
+                row.parts.sort((a, b) => a.x - b.x);
+                let lineStr = '';
+                let prevEnd = null;
+                row.parts.forEach(p => {
+                    if (prevEnd !== null && (p.x - prevEnd) > 22) {
+                        lineStr += ' | ';
+                    } else if (lineStr && !lineStr.endsWith(' ') && !p.str.startsWith(' ')) {
+                        lineStr += ' ';
+                    }
+                    lineStr += p.str;
+                    prevEnd = p.x + p.w;
+                });
+                return {
+                    y: row.y,
+                    text: normalizeExtractedText(lineStr).replace(/\s{2,}/g, ' ').trim()
+                };
+            }).filter(r => r.text.length > 0);
+        }
+
+        // Memotong gambar ilustrasi/diagram dari halaman PDF (antara tabel metadata & opsi/pembahasan)
+        async function extractIllustrationCropFromPdfPage(page, pageRows, noSoalRow) {
+            try {
+                const viewport = page.getViewport({ scale: 1.5 });
+                const pageHeightPt = page.getViewport({ scale: 1.0 }).height;
+
+                // Cari batas bawah tabel metadata ("Kunci Jawaban" / "Bentuk Soal")
+                let metaBottomY = null;
+                for (let i = 0; i < pageRows.length; i++) {
+                    const txt = pageRows[i].text;
+                    if (/^(?:Kunci|Jawaban|Bentuk\s*Soal|Concept\s*Title)\b/i.test(txt)) {
+                        metaBottomY = pageRows[i].y;
+                    }
+                    if (/^[A-D]\.\s/.test(txt) || /^Pembahasan\b/i.test(txt)) {
+                        break;
+                    }
+                }
+
+                // Cari batas atas opsi A. atau tabel pernyataan atau Pembahasan
+                let bodyBottomY = 70;
+                for (let i = 0; i < pageRows.length; i++) {
+                    const txt = pageRows[i].text;
+                    if (metaBottomY !== null && pageRows[i].y >= metaBottomY) continue;
+                    if (/^(?:A\.|#\s*\|\s*Pernyataan|Pembahasan\b|Pilih\s+semua\s+pernyataan)/i.test(txt)) {
+                        bodyBottomY = pageRows[i].y;
+                        break;
+                    }
+                }
+
+                const topPdfY = metaBottomY !== null ? Math.max(metaBottomY - 12, bodyBottomY + 20) : (pageHeightPt - 180);
+                const botPdfY = Math.max(50, bodyBottomY + 6);
+
+                if (topPdfY - botPdfY < 65) return '';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                // Masking seluruh baris teks di zona tersebut agar yang tersisa hanya elemen gambar/diagram non-teks
+                const textContent = await page.getTextContent();
+                ctx.fillStyle = '#ffffff';
+                textContent.items.forEach(it => {
+                    if (!it.str || !it.str.trim()) return;
+                    const tx = it.transform[4] * 1.5;
+                    const ty = (pageHeightPt - it.transform[5]) * 1.5;
+                    const tw = Math.max((it.width || it.str.length * 6) * 1.5, 18);
+                    const th = Math.max((it.height || 12) * 1.65, 18);
+                    ctx.fillRect(tx - 4, ty - th + 4, tw + 8, th + 6);
+                });
+
+                const yStartPx = Math.max(0, Math.floor((pageHeightPt - topPdfY) * 1.5));
+                const yEndPx = Math.min(canvas.height, Math.floor((pageHeightPt - botPdfY) * 1.5));
+                if (yEndPx - yStartPx < 55) return '';
+
+                const imgData = ctx.getImageData(0, yStartPx, canvas.width, yEndPx - yStartPx).data;
+                let minX = canvas.width;
+                let maxX = 0;
+                let minY = yEndPx - yStartPx;
+                let maxY = 0;
+                let darkPixels = 0;
+
+                for (let y = 0; y < (yEndPx - yStartPx); y += 2) {
+                    for (let x = 20; x < canvas.width - 20; x += 2) {
+                        const idx = (y * canvas.width + x) * 4;
+                        const r = imgData[idx];
+                        const g = imgData[idx + 1];
+                        const b = imgData[idx + 2];
+                        if (r < 238 || g < 238 || b < 238) {
+                            darkPixels++;
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+
+                const cropW = maxX - minX;
+                const cropH = maxY - minY;
+                // Hanya simpan jika benar-benar ada ilustrasi signifikan (bukan sekadar garis tepi tipis)
+                if (darkPixels < 140 || cropW < 55 || cropH < 36) {
+                    return '';
+                }
+
+                const pad = 12;
+                const sx = Math.max(0, minX - pad);
+                const sy = Math.max(0, yStartPx + minY - pad);
+                const sw = Math.min(canvas.width - sx, cropW + pad * 2);
+                const sh = Math.min(canvas.height - sy, cropH + pad * 2);
+
+                const outCanvas = document.createElement('canvas');
+                const targetMaxW = 540;
+                const ratio = sw > targetMaxW ? (targetMaxW / sw) : 1;
+                outCanvas.width = Math.round(sw * ratio);
+                outCanvas.height = Math.round(sh * ratio);
+                const outCtx = outCanvas.getContext('2d');
+                outCtx.fillStyle = '#ffffff';
+                outCtx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+                outCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
+
+                return outCanvas.toDataURL('image/jpeg', 0.86);
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function convertDocxHtmlToStructuredTextAndImages(html) {
+            const temp = document.createElement('div');
+            temp.innerHTML = html || '';
+            const extractedImages = {};
+            let currentNoSoal = null;
+
+            temp.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+
+            temp.querySelectorAll('tr').forEach(tr => {
+                const cells = Array.from(tr.querySelectorAll('th, td')).map(cell =>
+                    cell.textContent.replace(/\s+/g, ' ').trim()
+                );
+                const rowLine = cells.filter(Boolean).join(' | ');
+                const noMatch = rowLine.match(/^No\.?\s*Soal\s*\|\s*(\d{1,3})\b/i);
+                if (noMatch) {
+                    currentNoSoal = noMatch[1];
+                }
+                const p = document.createElement('p');
+                p.textContent = rowLine;
+                tr.replaceWith(p);
+            });
+
+            // Tangkap gambar yang disematkan di dalam Word (.docx)
+            temp.querySelectorAll('p, div, li, img').forEach(el => {
+                if (el.tagName && el.tagName.toLowerCase() === 'img') {
+                    const src = el.getAttribute('src') || '';
+                    if (src && currentNoSoal && !extractedImages[currentNoSoal]) {
+                        extractedImages[currentNoSoal] = src;
+                    }
+                    return;
+                }
+                const txt = (el.textContent || '').trim();
+                const m = txt.match(/^No\.?\s*Soal\s*(?:\|\s*|\s+)(\d{1,3})\b/i);
+                if (m) {
+                    currentNoSoal = m[1];
+                }
+                const innerImg = el.querySelector && el.querySelector('img');
+                if (innerImg) {
+                    const src = innerImg.getAttribute('src') || '';
+                    if (src && currentNoSoal && !extractedImages[currentNoSoal]) {
+                        extractedImages[currentNoSoal] = src;
+                    }
+                }
+            });
+
+            const lines = [];
+            const walk = (node) => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const txt = node.textContent;
+                    if (txt && txt.trim()) lines.push(txt);
+                    return;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+                const tag = node.tagName.toLowerCase();
+                const isBlock = ['p', 'div', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'].includes(tag);
+                if (isBlock) lines.push('\n');
+                node.childNodes.forEach(child => walk(child));
+                if (isBlock) lines.push('\n');
+            };
+
+            walk(temp);
+            const cleanedText = normalizeExtractedText(lines.join(''))
+                .replace(/[ \t]+\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+
+            return { text: cleanedText, imagesByNum: extractedImages };
+        }
+
+        function detectCoverMetadata(rawText) {
+            const headChunk = normalizeExtractedText(rawText).slice(0, 900);
+            const scopeEl = document.getElementById('imp-scope');
+            const subjectEl = document.getElementById('imp-subject');
+            const titleEl = document.getElementById('imp-title');
+            const writerEl = document.getElementById('imp-writer');
+
+            if (/TKA\s+.*?\bSD\b|Kelas\s+VI\s+SD/i.test(headChunk)) scopeEl.value = 'TKA_SD';
+            else if (/TKA\s+.*?\bSMP\b|Kelas\s+IX\s+SMP/i.test(headChunk)) scopeEl.value = 'TKA_SMP';
+            else if (/TKA\s+.*?\bSMA\b|Kelas\s+XII\s+SMA/i.test(headChunk)) scopeEl.value = 'TKA_SMA';
+            else if (/\bUTBK\b|\bSNBT\b/i.test(headChunk)) scopeEl.value = 'UTBK';
+
+            const inferredSubj = inferSubjectFromTitle(headChunk);
+            if (inferredSubj !== 'Umum') {
+                subjectEl.value = inferredSubj;
+            }
+
+            const pktMatch = headChunk.match(/Paket\s*(\d{1,2})/i);
+            if (pktMatch) {
+                const scopeLbl = getScopeLabel(scopeEl.value);
+                const subjLbl = subjectEl.value.trim() || inferredSubj;
+                titleEl.value = `Paket ${pktMatch[1]} — ${scopeLbl} ${subjLbl}`.trim();
+            }
+
+            const authorMatch = headChunk.match(/\(([A-Za-z\s.'-]{4,60})\)/);
+            if (authorMatch) {
+                const fullAuthor = authorMatch[1].trim();
+                const firstWord = fullAuthor.split(/\s+/)[0].toLowerCase();
+                const foundWriter = appState.writers.find(w =>
+                    fullAuthor.toLowerCase().includes(w.toLowerCase()) ||
+                    w.toLowerCase().startsWith(firstWord.slice(0, 3))
+                );
+                if (foundWriter) {
+                    writerEl.value = foundWriter;
+                }
+            }
         }
 
         async function handleImportFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             const statusEl = document.getElementById('imp-file-status');
+            pendingExtractedImagesByNum = {};
+
             if (!document.getElementById('imp-title').value.trim()) {
                 document.getElementById('imp-title').value = file.name.replace(/\.[^/.]+$/, '');
             }
@@ -2685,52 +3560,63 @@
             const lowerName = file.name.toLowerCase();
             try {
                 if (lowerName.endsWith('.pdf') && window.pdfjsLib) {
-                    statusEl.textContent = 'Mengekstrak teks berbasis koordinat dari PDF...';
+                    statusEl.textContent = 'Mengekstrak teks, pecahan susun, dan ilustrasi dari PDF...';
                     const arrayBuffer = await file.arrayBuffer();
                     const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    let fullText = '';
+                    const allLines = [];
+                    let activePageQuestionNum = null;
 
                     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
                         const page = await pdf.getPage(pageNum);
                         const textContent = await page.getTextContent();
-                        const linesMap = new Map();
-                        textContent.items.forEach(item => {
-                            const yKey = Math.round(item.transform[5] / 4) * 4;
-                            if (!linesMap.has(yKey)) linesMap.set(yKey, []);
-                            linesMap.get(yKey).push({ x: item.transform[4], str: item.str });
-                        });
-                        const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
-                        sortedYs.forEach(y => {
-                            const rowText = linesMap.get(y)
-                                .sort((a, b) => a.x - b.x)
-                                .map(i => i.str)
-                                .join(' ')
-                                .replace(/\|\s*=\s*\|\s*=/g, '')
-                                .trim();
-                            if (rowText) fullText += rowText + '\n';
-                        });
+                        const pageRows = reconstructPdfPageLinesWithFractions(textContent.items);
+
+                        const noRow = pageRows.find(r => /^\|?\s*No\.?\s*Soal\s*(?:\|\s*|\s+)(\d{1,3})\b/i.test(r.text));
+                        if (noRow) {
+                            const m = noRow.text.match(/(\d{1,3})/);
+                            if (m) activePageQuestionNum = m[1];
+                        }
+
+                        pageRows.forEach(r => allLines.push(r.text));
+
+                        if (activePageQuestionNum && !pendingExtractedImagesByNum[activePageQuestionNum]) {
+                            const croppedImg = await extractIllustrationCropFromPdfPage(page, pageRows, noRow);
+                            if (croppedImg) {
+                                pendingExtractedImagesByNum[activePageQuestionNum] = croppedImg;
+                            }
+                        }
                     }
-                    document.getElementById('imp-raw-text').value = fullText.trim();
-                    statusEl.textContent = `Berhasil membaca ${pdf.numPages} halaman PDF.`;
-                    updateImportPreviewCount();
+
+                    const fullText = allLines.join('\n').trim();
+                    document.getElementById('imp-raw-text').value = fullText;
+                    detectCoverMetadata(fullText);
+                    const imgCount = Object.keys(pendingExtractedImagesByNum).length;
+                    statusEl.textContent = `Berhasil membaca ${pdf.numPages} halaman PDF (${imgCount} gambar ilustrasi terdeteksi).`;
+                    updateImportPreviewCount(false);
                     return;
                 }
 
                 if (lowerName.endsWith('.docx') && window.mammoth) {
-                    statusEl.textContent = 'Mengekstrak naskah dari Word (.docx)...';
+                    statusEl.textContent = 'Mengekstrak struktur tabel & gambar dari Word (.docx)...';
                     const arrayBuffer = await file.arrayBuffer();
-                    const result = await window.mammoth.extractRawText({ arrayBuffer });
-                    document.getElementById('imp-raw-text').value = (result.value || '').trim();
-                    statusEl.textContent = 'Berhasil membaca dokumen Word (.docx).';
-                    updateImportPreviewCount();
+                    const result = await window.mammoth.convertToHtml({ arrayBuffer });
+                    const parsedDocx = convertDocxHtmlToStructuredTextAndImages(result.value || '');
+                    pendingExtractedImagesByNum = parsedDocx.imagesByNum || {};
+                    document.getElementById('imp-raw-text').value = parsedDocx.text;
+                    detectCoverMetadata(parsedDocx.text);
+                    const imgCount = Object.keys(pendingExtractedImagesByNum).length;
+                    statusEl.textContent = `Berhasil membaca dokumen Word (.docx) (${imgCount} gambar terdeteksi).`;
+                    updateImportPreviewCount(false);
                     return;
                 }
 
                 const reader = new FileReader();
                 reader.onload = function (e) {
-                    document.getElementById('imp-raw-text').value = (e.target.result || '').trim();
+                    const txt = normalizeExtractedText(e.target.result || '').trim();
+                    document.getElementById('imp-raw-text').value = txt;
+                    detectCoverMetadata(txt);
                     statusEl.textContent = `File "${file.name}" dimuat.`;
-                    updateImportPreviewCount();
+                    updateImportPreviewCount(false);
                 };
                 reader.readAsText(file);
             } catch (err) {
@@ -2739,90 +3625,472 @@
             }
         }
 
-        function parseRawQuestionsText(raw) {
-            const text = String(raw || '').replace(/\|\s*=\s*\|\s*=/g, '').trim();
-            if (!text) return [];
-            const blocks = text.split(/\n(?=\d+[\.\)]\s)/);
-            const parsed = [];
+        // Menyatukan baris label tabel yang terbungkus dua baris ("Concept\nTitle", "Kunci\nJawaban", "No\nSoal", "Bentuk\nSoal")
+        function preprocessWrappedMetadataLines(lines) {
+            const merged = [];
+            for (let i = 0; i < lines.length; i++) {
+                const curr = lines[i];
+                const next = lines[i + 1] || '';
 
-            blocks.forEach((blk, idx) => {
-                const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
-                if (!lines.length) return;
-                const firstMatch = lines[0].match(/^(\d+)[\.\)]\s*(.*)$/);
-                const num = firstMatch ? firstMatch[1] : String(idx + 1);
-                let firstLineBody = firstMatch ? firstMatch[2] : lines[0];
-
-                let level = 'L2';
-                const levelMatch = firstLineBody.match(/\[?(L[123])\]?/i);
-                if (levelMatch) {
-                    level = levelMatch[1].toUpperCase();
-                    firstLineBody = firstLineBody.replace(/\[?L[123]\]?/i, '').trim();
+                if (/^Concept$/i.test(curr) && /^Title\b/i.test(next)) {
+                    merged.push(`Concept ${next}`);
+                    i++;
+                    continue;
+                }
+                if (/^Kunci$/i.test(curr) && /^Jawaban\b/i.test(next)) {
+                    merged.push(`Kunci ${next}`);
+                    i++;
+                    continue;
+                }
+                if (/^Bentuk$/i.test(curr) && /^Soal\b/i.test(next)) {
+                    merged.push(`Bentuk ${next}`);
+                    i++;
+                    continue;
+                }
+                if (/^Level$/i.test(curr) && /^Soal\b/i.test(next)) {
+                    merged.push(`Level ${next}`);
+                    i++;
+                    continue;
                 }
 
-                let stemLines = [firstLineBody];
-                const options = [];
-                const statements = [];
-                let answerKey = 'A';
-                let explanation = '';
+                // Pola PDF: "Concept" -> nilai teks -> "Title" (label 2 baris terpisah di kiri)
+                if (/^Concept$/i.test(curr) && i + 2 < lines.length && /^Title$/i.test(lines[i + 2])) {
+                    merged.push(`Concept Title | ${next}`);
+                    i += 2;
+                    continue;
+                }
 
-                for (let i = 1; i < lines.length; i++) {
-                    const line = lines[i];
-                    if (/^Level\s*Soal\s*:/i.test(line)) {
-                        const lv = line.match(/L[123]/i);
-                        if (lv) level = lv[0].toUpperCase();
-                    } else if (/^[A-E][\.\)]\s+/i.test(line)) {
-                        options.push(line);
-                    } else if (/^Pernyataan\s*\d+\s*:/i.test(line)) {
-                        const isSalah = /\(Salah\)/i.test(line);
-                        const cleanSt = line.replace(/^Pernyataan\s*\d+\s*:/i, '').replace(/\((Benar|Salah)\)/i, '').trim();
+                // Pola PDF: "Kunci" -> nilai kunci (misal "B") -> "Jawaban"
+                if (/^Kunci$/i.test(curr) && i + 2 < lines.length && /^Jawaban$/i.test(lines[i + 2])) {
+                    merged.push(`Kunci Jawaban | ${next}`);
+                    i += 2;
+                    continue;
+                }
+
+                merged.push(curr);
+            }
+            return merged;
+        }
+
+        function splitByFirstStepMetadataBlocks(normalizedText) {
+            const cleanedForSplit = normalizedText
+                .replace(/(?:^|\n)\s*No\s*\n\s*Soal\b/gi, '\nNo Soal');
+
+            const noSoalRegex = /(?:^|\n)\s*\|?\s*No\.?\s*Soal\s*(?:\|\s*|\s*[:\-]\s*|\s*\n\s*\|?\s*)(\d{1,3})\s*\|?/gi;
+            const matches = [];
+            let m;
+            while ((m = noSoalRegex.exec(cleanedForSplit)) !== null) {
+                matches.push({
+                    num: m[1],
+                    startIndex: m.index,
+                    contentStart: m.index + m[0].length
+                });
+            }
+
+            if (matches.length < 2) {
+                return null;
+            }
+
+            const blocks = [];
+            for (let i = 0; i < matches.length; i++) {
+                const endIdx = (i + 1 < matches.length) ? matches[i + 1].startIndex : cleanedForSplit.length;
+                const chunk = cleanedForSplit.slice(matches[i].contentStart, endIdx).trim();
+                blocks.push({
+                    num: matches[i].num,
+                    rawChunk: chunk
+                });
+            }
+            return blocks;
+        }
+
+        function parseFirstStepMetadataChunk(num, rawChunk) {
+            const rawLines = rawChunk
+                .split('\n')
+                .map(l => l.replace(/^\|+\s*|\s*\|+$/g, '').trim())
+                .filter(Boolean);
+
+            const lines = preprocessWrappedMetadataLines(rawLines);
+
+            let level = 'L2';
+            let chapter = '';
+            let topic = '';
+            let conceptTitle = '';
+            let explicitType = null;
+            let answerKey = '';
+            let explanation = '';
+            const stemLines = [];
+            const options = [];
+            const statements = [];
+
+            let section = 'meta';
+            let waitingAnswerContinuation = false;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                if (/^Level\s*Soal\b/i.test(line)) {
+                    const lv = line.match(/L[123]/i);
+                    if (lv) level = lv[0].toUpperCase();
+                    continue;
+                }
+
+                if (/^Chapter\b/i.test(line)) {
+                    const val = line.replace(/^Chapter\s*(?:\|\s*|\s*[:\-]\s*|\s+)/i, '').trim();
+                    if (val) chapter = val;
+                    continue;
+                }
+
+                if (/^Topic\b/i.test(line)) {
+                    const val = line.replace(/^Topic\s*(?:\|\s*|\s*[:\-]\s*|\s+)/i, '').trim();
+                    if (val) topic = val;
+                    continue;
+                }
+
+                if (/^Concept\s*Title\b/i.test(line)) {
+                    const afterLabel = line.replace(/^Concept\s*Title\s*(?:\|\s*|\s*[:\-]\s*|\s*)/i, '').trim();
+                    const fullRowText = afterLabel.replace(/\|/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+                    if (/PGK\s*Kategori/i.test(fullRowText)) explicitType = 'PGK_BS';
+                    else if (/MCMA/i.test(fullRowText)) explicitType = 'MCMA';
+                    else if (/Pilihan\s*Ganda|\(PG\)/i.test(fullRowText)) explicitType = 'PG';
+
+                    const bsInline = fullRowText.match(/[A-D]\.\s*(?:Benar|Salah)(?:\s+[A-D]\.\s*(?:Benar|Salah))+/i);
+                    if (bsInline) {
+                        answerKey = bsInline[0].trim();
+                        waitingAnswerContinuation = true;
+                    } else {
+                        const mcmaInline = fullRowText.match(/(?:PGK\s*MCMA|MCMA)\s+([A-E](?:\s*,\s*[A-E])+)/i);
+                        const pgInline = fullRowText.match(/(?:Pilihan\s*Ganda\s*\(PG\)|\(PG\))\s+([A-E])\b/i);
+                        if (mcmaInline) answerKey = mcmaInline[1].trim();
+                        else if (pgInline) answerKey = pgInline[1].trim();
+                    }
+
+                    const cleanConcept = fullRowText
+                        .replace(/^(?:Bentuk\s*)?(?:Kunci\s*)?(?:Jawaban\s*)?(?:Soal\s*)?/i, '')
+                        .replace(/(?:Pilihan\s*Ganda\s*\(PG\)|PGK\s*Kategori|PGK\s*MCMA|MCMA).*/i, '')
+                        .trim();
+                    if (cleanConcept) conceptTitle = cleanConcept;
+                    continue;
+                }
+
+                if (/^Bentuk(?:\s*Soal)?\b/i.test(line)) {
+                    const val = line.replace(/^Bentuk(?:\s*Soal)?\s*(?:\|\s*|\s*[:\-]\s*|\s+)/i, '').toUpperCase();
+                    if (val.includes('KATEGORI') || val.includes('BENAR')) explicitType = 'PGK_BS';
+                    else if (val.includes('MCMA')) explicitType = 'MCMA';
+                    else if (val.includes('PG') || val.includes('PILIHAN GANDA')) explicitType = 'PG';
+                    continue;
+                }
+
+                if (/^Kunci(?:\s*Jawaban)?\b/i.test(line)) {
+                    const val = line
+                        .replace(/^Kunci(?:\s*Jawaban)?\s*(?:\|\s*|\s*[:\-]\s*|\s*)/i, '')
+                        .replace(/^Jawaban\s*(?:\|\s*|\s*[:\-]\s*|\s*)/i, '')
+                        .trim();
+                    if (val && !/^Jawaban$/i.test(val)) {
+                        answerKey = val;
+                    }
+                    waitingAnswerContinuation = true;
+                    continue;
+                }
+
+                if (section === 'meta' && waitingAnswerContinuation) {
+                    if (/^Jawaban\s*$/i.test(line)) {
+                        continue;
+                    }
+                    if (/^[A-D]\.\s*(?:Benar|Salah)\b/i.test(line) && !/\|/.test(line)) {
+                        answerKey = answerKey ? `${answerKey}, ${line.trim()}` : line.trim();
+                        continue;
+                    }
+                    if (!answerKey && /^[A-E](?:\s*,\s*[A-E])*$/i.test(line)) {
+                        answerKey = line.trim();
+                        continue;
+                    }
+                    waitingAnswerContinuation = false;
+                }
+
+                if (section === 'meta' && /^(?:Soal|Jawaban|Title)$/i.test(line)) {
+                    continue;
+                }
+
+                if (section === 'meta') {
+                    section = 'stem';
+                }
+
+                if (/^Pembahasan\s*[:|\-]?\s*$/i.test(line) || /^Pembahasan\s*[:|\-]/i.test(line)) {
+                    const afterLabel = line.replace(/^Pembahasan\s*[:|\-]?\s*/i, '').trim();
+                    if (afterLabel) explanation = afterLabel;
+                    section = 'explanation';
+                    continue;
+                }
+
+                if (section === 'explanation') {
+                    explanation += (explanation ? '\n' : '') + line;
+                    continue;
+                }
+
+                if (/^#\s*\|\s*Pernyataan\s*\|\s*Benar\s*\|\s*Salah$/i.test(line)) {
+                    section = 'statements';
+                    continue;
+                }
+
+                if (section === 'statements' || (explicitType === 'PGK_BS' && /^[A-D]\.\s*\|/.test(line))) {
+                    const parts = line.split('|').map(p => p.trim()).filter(Boolean);
+                    if (parts.length >= 2) {
+                        const codeMatch = parts[0].match(/^([A-D])\./i);
+                        const code = codeMatch ? codeMatch[1].toUpperCase() : String.fromCharCode(65 + statements.length);
+                        const stText = codeMatch ? parts[1] : parts[0];
                         statements.push({
-                            code: String(statements.length + 1),
-                            text: cleanSt,
-                            answer: isSalah ? 'SALAH' : 'BENAR'
+                            code,
+                            text: stText,
+                            answer: 'BENAR'
                         });
-                    } else if (/^Kunci\s*:/i.test(line)) {
-                        answerKey = line.replace(/^Kunci\s*:/i, '').trim();
-                    } else if (/^Pembahasan\s*:/i.test(line)) {
-                        explanation = line.replace(/^Pembahasan\s*:/i, '').trim();
-                    } else if (!options.length && !statements.length && !explanation) {
-                        stemLines.push(line);
-                    } else if (explanation) {
-                        explanation += ' ' + line;
+                        section = 'statements';
+                        continue;
                     }
                 }
 
-                const qType = statements.length > 0
+                if (/^[☐☑✓✔ΟO]+$/u.test(line)) {
+                    continue;
+                }
+
+                const cleanedOptLine = line.replace(/^[☐☑✓✔]\s*/u, '').replace(/\|/g, ' ').replace(/\s{2,}/g, ' ').trim();
+                const optMatch = cleanedOptLine.match(/^([A-E])\.\s*(.*)$/);
+                if (optMatch && explicitType !== 'PGK_BS') {
+                    const letter = optMatch[1].toUpperCase();
+                    let body = optMatch[2].trim();
+                    if (!body && stemLines.length > 0 && options.length === 3) {
+                        const prevLine = stemLines[stemLines.length - 1];
+                        if (prevLine.length < 35) {
+                            body = stemLines.pop();
+                        }
+                    }
+                    options.push(`${letter}. ${body}`.trim());
+                    section = 'options';
+                    continue;
+                }
+
+                const cleanBodyLine = cleanedOptLine.replace(/^\[Viasualisasi[^\]]*\]$/i, '').trim();
+                if (!cleanBodyLine) continue;
+
+                if (section === 'options' && options.length > 0) {
+                    // Abaikan angka skala gambar nyasar di bawah opsi (misal "400 mL", "300 mL")
+                    if (!/^\d+\s*(?:mL|cm|m)$/i.test(cleanBodyLine)) {
+                        options[options.length - 1] += ' ' + cleanBodyLine;
+                    }
+                } else {
+                    stemLines.push(cleanBodyLine);
+                }
+            }
+
+            if (statements.length > 0 && answerKey) {
+                statements.forEach((st, idx) => {
+                    const code = st.code || String.fromCharCode(65 + idx);
+                    const specificMatch = answerKey.match(new RegExp(`\\b${code}\\.\\s*(Benar|Salah)\\b`, 'i'));
+                    if (specificMatch) {
+                        st.answer = specificMatch[1].toUpperCase() === 'SALAH' ? 'SALAH' : 'BENAR';
+                    } else {
+                        const seqTokens = answerKey.match(/\b(Benar|Salah)\b/gi);
+                        if (seqTokens && seqTokens[idx]) {
+                            st.answer = seqTokens[idx].toUpperCase() === 'SALAH' ? 'SALAH' : 'BENAR';
+                        }
+                    }
+                });
+            }
+
+            const qType = explicitType
+                ? explicitType
+                : statements.length > 0
                     ? 'PGK_BS'
-                    : answerKey.includes(',')
+                    : (answerKey.includes(',') || (answerKey.replace(/[^A-E]/gi, '').length > 1 && !/Benar|Salah/i.test(answerKey)))
                         ? 'MCMA'
                         : 'PG';
 
-                parsed.push({
-                    num,
+            return {
+                num: String(num),
+                level,
+                type: qType,
+                chapter,
+                topic,
+                conceptTitle,
+                stem: stemLines.join('\n').trim(),
+                imageUrl: pendingExtractedImagesByNum[String(num)] || '',
+                options: qType === 'PGK_BS' ? [] : (options.length ? options : ['A. Opsi A', 'B. Opsi B', 'C. Opsi C', 'D. Opsi D']),
+                statements,
+                answerKey: answerKey || (qType === 'PGK_BS' ? statements.map(s => `${s.code}. ${s.answer === 'BENAR' ? 'Benar' : 'Salah'}`).join(', ') : 'A'),
+                explanation: explanation.trim(),
+                checks: {},
+                status: 'pending',
+                note: '',
+                vendorStatus: 'pending',
+                vendorNote: '',
+                updatedAt: Date.now()
+            };
+        }
+
+        function parseRawQuestionsText(raw) {
+            const normalized = normalizeExtractedText(raw).trim();
+            if (!normalized) return [];
+
+            const metaBlocks = splitByFirstStepMetadataBlocks(normalized);
+            if (metaBlocks && metaBlocks.length > 0) {
+                return metaBlocks.map(b => parseFirstStepMetadataChunk(b.num, b.rawChunk));
+            }
+
+            const withBreaks = normalized
+                .replace(/([^\n])\s+((?:Soal|Nomor|No\.?)\s*\d{1,2}\s*[.):|\-])/gi, '$1\n$2')
+                .replace(/([.?!:;)\]])\s+(\d{1,2}[.)]\s+(?=[A-Z0-9"“'‘(\[]))/g, '$1\n$2');
+
+            const lines = withBreaks.split('\n').map(l => l.trim()).filter(Boolean);
+            const blocks = [];
+            let currentBlock = null;
+            let expectedNextNum = 1;
+            let seenClosing = true;
+
+            lines.forEach(line => {
+                const m = line.match(/^(?:(?:Soal|Nomor|No\.?)\s*)?(\d{1,2})\s*[.):|\-]\s*(.*)$/i);
+                if (m) {
+                    const cand = parseInt(m[1], 10);
+                    const rest = (m[2] || '').trim();
+                    const isStmt = /\|\s*(Benar|Salah)\s*$/i.test(line) && currentBlock && !seenClosing;
+                    if (!isStmt && (cand === expectedNextNum || (cand === 1 && blocks.length === 0) || (cand > expectedNextNum && cand <= expectedNextNum + 4 && seenClosing))) {
+                        if (currentBlock) blocks.push(currentBlock);
+                        currentBlock = { num: String(cand), lines: rest ? [rest] : [] };
+                        expectedNextNum = cand + 1;
+                        seenClosing = false;
+                        return;
+                    }
+                }
+                if (!currentBlock) {
+                    currentBlock = { num: '1', lines: [] };
+                    expectedNextNum = 2;
+                }
+                currentBlock.lines.push(line);
+                if (/^(?:Kunci(?:\s*Jawaban)?|Jawaban|Pembahasan)\s*[:\-]/i.test(line)) {
+                    seenClosing = true;
+                }
+            });
+            if (currentBlock && currentBlock.lines.length) blocks.push(currentBlock);
+
+            return blocks.map((blk, idx) => {
+                const bLines = blk.lines;
+                let level = 'L2';
+                let firstLine = bLines[0] || '';
+                const lvMatch = firstLine.match(/\[?(L[123])\]?/i);
+                if (lvMatch) {
+                    level = lvMatch[1].toUpperCase();
+                    firstLine = firstLine.replace(/\[?L[123]\]?/i, '').trim();
+                }
+
+                const stemLines = firstLine ? [firstLine] : [];
+                const options = [];
+                const statements = [];
+                let answerKey = '';
+                let explanation = '';
+                let inExp = false;
+
+                for (let i = 1; i < bLines.length; i++) {
+                    const ln = bLines[i];
+                    if (/^Level\s*Soal\s*:/i.test(ln)) {
+                        const lv = ln.match(/L[123]/i);
+                        if (lv) level = lv[0].toUpperCase();
+                    } else if (/^Kunci(?:\s*Jawaban)?\s*:/i.test(ln)) {
+                        answerKey = ln.replace(/^Kunci(?:\s*Jawaban)?\s*:/i, '').trim();
+                    } else if (/^Pembahasan\s*:/i.test(ln)) {
+                        explanation = ln.replace(/^Pembahasan\s*:/i, '').trim();
+                        inExp = true;
+                    } else if (inExp) {
+                        explanation += '\n' + ln;
+                    } else if (/^\(?[A-E]\)?[\.\)]\s+/i.test(ln)) {
+                        options.push(ln);
+                    } else if (/^Pernyataan\s*\d+\s*:/i.test(ln)) {
+                        const isSalah = /\(Salah\)/i.test(ln);
+                        const stTxt = ln.replace(/^Pernyataan\s*\d+\s*:/i, '').replace(/\((Benar|Salah)\)/i, '').trim();
+                        statements.push({
+                            code: String.fromCharCode(65 + statements.length),
+                            text: stTxt,
+                            answer: isSalah ? 'SALAH' : 'BENAR'
+                        });
+                    } else if (!options.length && !statements.length) {
+                        stemLines.push(ln);
+                    }
+                }
+
+                const qType = statements.length > 0 ? 'PGK_BS' : answerKey.includes(',') ? 'MCMA' : 'PG';
+                const qNumStr = blk.num || String(idx + 1);
+                return {
+                    num: qNumStr,
                     level,
                     type: qType,
+                    chapter: '',
                     topic: '',
-                    stem: stemLines.join('\n'),
+                    conceptTitle: '',
+                    stem: stemLines.join('\n').trim(),
+                    imageUrl: pendingExtractedImagesByNum[qNumStr] || '',
                     options: qType === 'PGK_BS' ? [] : (options.length ? options : ['A. Opsi A', 'B. Opsi B', 'C. Opsi C', 'D. Opsi D']),
                     statements,
-                    answerKey,
-                    explanation,
+                    answerKey: answerKey || 'A',
+                    explanation: explanation.trim(),
                     checks: {},
                     status: 'pending',
                     note: '',
                     vendorStatus: 'pending',
                     vendorNote: '',
                     updatedAt: Date.now()
-                });
+                };
             });
-
-            return parsed;
         }
 
-        function updateImportPreviewCount() {
+        function updateImportPreviewCount(scrollToPreview) {
             const raw = document.getElementById('imp-raw-text').value;
             const items = parseRawQuestionsText(raw);
             document.getElementById('imp-preview-badge').textContent = `${items.length} soal terdeteksi`;
+
+            const previewBox = document.getElementById('imp-extraction-preview');
+            const breakdownEl = document.getElementById('imp-type-breakdown');
+            const listEl = document.getElementById('imp-preview-list');
+
+            if (!items.length) {
+                previewBox.classList.add('hidden');
+                return;
+            }
+
+            const pgCount = items.filter(i => i.type === 'PG').length;
+            const pgkCount = items.filter(i => i.type === 'PGK_BS').length;
+            const mcmaCount = items.filter(i => i.type === 'MCMA').length;
+            const imgCount = items.filter(i => Boolean(i.imageUrl)).length;
+
+            breakdownEl.innerHTML = `
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-[#1e3a8a]">PG: ${pgCount}</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">PGK Kategori: ${pgkCount}</span>
+                <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">PGK MCMA: ${mcmaCount}</span>
+                ${imgCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Gambar: ${imgCount}</span>` : ''}
+            `;
+
+            listEl.innerHTML = items.map(q => {
+                const shortStem = (q.stem || '').replace(/\s+/g, ' ').slice(0, 80);
+                const tBadge = q.type === 'PGK_BS' ? 'PGK Kategori' : q.type === 'MCMA' ? 'PGK MCMA' : 'PG';
+                const imgTag = q.imageUrl ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">+Gambar</span>` : '';
+                return `
+                    <div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+                        <div class="truncate text-slate-700">
+                            <span class="font-extrabold text-[#1e3a8a]">No. ${escapeHtml(q.num)}</span>
+                            <span class="text-slate-400 mx-1">•</span>
+                            <span class="font-bold text-emerald-700">Kunci: ${escapeHtml(q.answerKey)}</span>
+                            <span class="text-slate-400 mx-1">•</span>
+                            <span>${escapeHtml(shortStem)}${q.stem.length > 80 ? '...' : ''}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${imgTag}
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">${tBadge} • ${escapeHtml(q.level)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            previewBox.classList.remove('hidden');
+            if (scrollToPreview) {
+                previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function submitImportPackage() {
@@ -2853,6 +4121,7 @@
                 appState.activeScopes.push(scope);
             }
             expandedPackages[newPkg.id] = true;
+            pendingExtractedImagesByNum = {};
             saveAppState();
             closeModal('import-modal');
             renderRoleBanner();
@@ -3116,9 +4385,9 @@
         }
 
         function saveReviewerPinSetting() {
-            const val = document.getElementById('reviewer-pin-setting-input').value.trim();
+            const val = document.getElementById('reviewer-pin-setting-input').value.replace(/\D/g, '').trim();
             if (val && (val.length < 4 || val.length > 6)) {
-                showToast('PIN harus 4–6 digit atau kosongkan untuk nonaktif.', 'error');
+                showToast('PIN harus berupa 4–6 digit angka.', 'error');
                 return;
             }
             appState.reviewerPin = val;
@@ -3133,6 +4402,8 @@
             }
             saveAppState();
             closeModal('pin-settings-modal');
+            renderHeaderControls();
+            renderPortalHome();
             showToast(val ? 'PIN Reviewer berhasil diaktifkan.' : 'PIN Reviewer dinonaktifkan.');
         }
 
@@ -3146,7 +4417,9 @@
             }
             saveAppState();
             closeModal('pin-settings-modal');
-            showToast('PIN Reviewer dihapus.');
+            renderHeaderControls();
+            renderPortalHome();
+            showToast('PIN Reviewer dinonaktifkan.');
         }
 
         // =====================================================================
@@ -3173,12 +4446,14 @@
         function resetSampleData() {
             appState = createDefaultState();
             saveAppState();
+            renderBrandLogo();
             renderRoleBanner();
             renderWorkspace();
             showToast('Data contoh awal berhasil dimuat ulang.');
         }
 
         window.addEventListener('DOMContentLoaded', function () {
+            renderBrandLogo();
             const savedSession = loadSessionState();
             if (savedSession && (savedSession.activeView === 'reviewer' || savedSession.activeView === 'penulis')) {
                 activeScopeTab = savedSession.activeScopeTab || 'ALL';
